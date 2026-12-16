@@ -1,0 +1,51 @@
+GUILDWARDEN — SEPARATE BOT FOR KINGDOM 2777
+
+VERSION 1.7.1 — ALREADY RUNNING ON ORACLE?
+Read UPDATE-ORACLE.md first. Update code only; keep Oracle's current .env
+and complete data folder. Run npm ci, npm run deploy, then restart guildwarden.
+
+NEW KVK STATS:
+1. Make #bot-setup staff-only and allow the bot to use it.
+2. /setup channels bot_setup:#bot-setup (Discord channel dropdown).
+3. There, /kvk upload: enter name, attach XLSX, SELECT THE STATS CHANNEL.
+4. Members use /id governor_id:<their ID> in that linked stats channel.
+One channel per KvK. /id posts a normal message everyone in that channel can see.
+Full stats embeds, more-stats pages, fun KP titles.
+Excel stays private. Same name + channel refreshes only that KvK.
+Read KVK-STATS.md. examples/kvk-example.xlsx contains fake sample players.
+
+ANNOUNCEMENTS: /announce now includes everyone:True/False.
+Enable the server policy once with /setup alerts everyone:True.
+
+FIRST INSTALL:
+1. Create a NEW application at https://discord.com/developers/applications
+2. Enable Server Members Intent and Message Content Intent.
+3. Install Node.js 24.17.0+ in the 24.x line.
+4. Extract this whole folder and open a terminal inside it.
+5. Run: npm ci
+6. Copy .env.example to .env and enter the NEW bot token and Application ID locally.
+7. Run: npm run deploy
+8. Run: npm run invite — open the printed link and invite this bot.
+9. Run: npm start
+10. In Discord: /setup channels, /settings, and /help.
+Admins choose all channels and roles using Discord pickers. No server IDs need to be provided to the developer.
+Read SETUP-IN-DISCORD.md for the universal per-server setup.
+
+NEW CALENDAR PLANNER: /event create or /notice schedule with no options.
+Headline and body -> select date -> select time -> ping everyone Yes/No -> save.
+All minute numbers 00-59 are directly available in three menus.
+Your complete event message is sent to the saved channel at the chosen time.
+Nothing is posted to the destination when saving an event. Keep the bot online for delivery.
+Read EVENT-PLANNER.md for the flow and Windows update steps (including npm ci).
+
+NEW WELCOME: /setup welcome preset:kingdom, then /welcome preview.
+Read WELCOME-SETUP.md for the large embed, banner, links, and safe Windows update steps.
+
+NEW: /notice upload stores up to 1000 uploaded times/messages at once.
+/notice templates provides example files. Read NOTICE-SCHEDULER.md.
+
+README.md contains the full feature list, sample setup commands, and Oracle/PM2 instructions.
+
+Do not share the token in chat. The package does not contain your secrets.
+Morphic stays in its own folder with its own token and PM2 process.
+This package is tested offline. Update and restart your installed bot to use the new features.
