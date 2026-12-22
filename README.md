@@ -1,5 +1,3 @@
-<p align="center"><img src="./assets/banner.svg" alt="Guildwarden" width="100%" /></p>
-
 > **Discord project** by Muhammad Tayyab — part of his [project portfolio](https://github.com/tabi-malikx), listed separately from his games and web apps. This repository publishes the Guildwarden source (sanitized: no tokens, server IDs or live data). The live bot's `.env`, SQLite database and uploaded spreadsheets are not included.
 
 # Guildwarden
