@@ -79,10 +79,38 @@ export class Store {
         actor TEXT NOT NULL,filename TEXT NOT NULL,sheet TEXT NOT NULL,row_count INTEGER NOT NULL,created INTEGER NOT NULL,
         FOREIGN KEY(guild,kvk) REFERENCES kvks(guild,id) ON DELETE CASCADE);
       CREATE INDEX IF NOT EXISTS kvk_import_history ON kvk_imports(guild,kvk,number DESC);
+      CREATE TABLE IF NOT EXISTS published_panels(
+        id TEXT PRIMARY KEY,guild TEXT NOT NULL,kind TEXT NOT NULL,channel TEXT NOT NULL,message TEXT NOT NULL,
+        title TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',color INTEGER NOT NULL DEFAULT 3942390,
+        single_choice INTEGER NOT NULL DEFAULT 0,created INTEGER NOT NULL,updated INTEGER NOT NULL,
+        UNIQUE(guild,channel,message));
+      CREATE TABLE IF NOT EXISTS panel_roles(
+        panel TEXT NOT NULL REFERENCES published_panels(id) ON DELETE CASCADE,role TEXT NOT NULL,
+        label TEXT NOT NULL,emoji TEXT,style INTEGER NOT NULL DEFAULT 2,position INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(panel,role));
+      CREATE TABLE IF NOT EXISTS member_events(
+        id INTEGER PRIMARY KEY,guild TEXT NOT NULL,user TEXT NOT NULL,kind TEXT NOT NULL,created INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS member_events_server ON member_events(guild,created DESC);
+      CREATE TABLE IF NOT EXISTS bot_presence(
+        id INTEGER PRIMARY KEY CHECK(id=1),status TEXT NOT NULL DEFAULT 'online',
+        activity_type INTEGER NOT NULL DEFAULT 3,activity_name TEXT NOT NULL DEFAULT 'Guildwarden · /help',
+        updated INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS polls(
+        id TEXT PRIMARY KEY,guild TEXT NOT NULL,channel TEXT NOT NULL,message TEXT,
+        creator TEXT NOT NULL,title TEXT NOT NULL,question TEXT NOT NULL,options_json TEXT NOT NULL,
+        anonymous INTEGER NOT NULL DEFAULT 0,required_role TEXT,created INTEGER NOT NULL,ends INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open');
+      CREATE INDEX IF NOT EXISTS polls_server ON polls(guild,created DESC);
+      CREATE TABLE IF NOT EXISTS poll_votes(
+        poll TEXT NOT NULL REFERENCES polls(id) ON DELETE CASCADE,user TEXT NOT NULL,choice INTEGER NOT NULL,
+        created INTEGER NOT NULL,PRIMARY KEY(poll,user));
     `);
     // Existing events retain their announcement/reminder behavior after an upgrade.
     if(!this.db.prepare('PRAGMA table_info(events)').all().some(column=>column.name==='delivery')) {
       this.db.exec("ALTER TABLE events ADD COLUMN delivery TEXT NOT NULL DEFAULT 'reminders'");
+    }
+    if(!this.db.prepare('PRAGMA table_info(selfroles)').all().some(column=>column.name==='choice_group')) {
+      this.db.exec('ALTER TABLE selfroles ADD COLUMN choice_group TEXT');
     }
   }
 
@@ -166,8 +194,56 @@ export class Store {
     return this.db.prepare("UPDATE cases SET revoked=?,revoked_by=? WHERE guild=? AND number=? AND action='warn' AND revoked IS NULL").run(Date.now(),actor,guild,number).changes > 0;
   }
   roles(guild) { return this.db.prepare('SELECT * FROM selfroles WHERE guild=? ORDER BY label').all(guild); }
-  setRole(guild, role, label) {
-    this.db.prepare('INSERT INTO selfroles VALUES(?,?,?) ON CONFLICT(guild,role) DO UPDATE SET label=excluded.label').run(guild,role,label);
+  setRole(guild, role, label, group = undefined) {
+    if (group === undefined) {
+      this.db.prepare('INSERT INTO selfroles(guild,role,label) VALUES(?,?,?) ON CONFLICT(guild,role) DO UPDATE SET label=excluded.label').run(guild,role,label);
+    } else {
+      this.db.prepare('INSERT INTO selfroles(guild,role,label,choice_group) VALUES(?,?,?,?) ON CONFLICT(guild,role) DO UPDATE SET label=excluded.label,choice_group=excluded.choice_group').run(guild,role,label,group);
+    }
+  }
+  roleRow(guild, role) { return this.db.prepare('SELECT * FROM selfroles WHERE guild=? AND role=?').get(guild,role); }
+  groupRoles(guild, group) { return group ? this.db.prepare('SELECT * FROM selfroles WHERE guild=? AND choice_group=?').all(guild,group) : []; }
+  recordPanel(guild, {kind, channel, message, title, description = '', color = 0x3c80f6, singleChoice = false, choices = []}) {
+    const now = Date.now();
+    return this.transaction(() => {
+      const existing = this.db.prepare('SELECT id FROM published_panels WHERE guild=? AND channel=? AND message=?').get(guild,channel,message);
+      const id = existing?.id || randomBytes(6).toString('hex');
+      this.db.prepare(`INSERT INTO published_panels(id,guild,kind,channel,message,title,description,color,single_choice,created,updated)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(guild,channel,message) DO UPDATE SET kind=excluded.kind,title=excluded.title,
+        description=excluded.description,color=excluded.color,single_choice=excluded.single_choice,updated=excluded.updated`)
+        .run(id,guild,kind,channel,message,title,description,color,singleChoice?1:0,now,now);
+      this.db.prepare('DELETE FROM panel_roles WHERE panel=?').run(id);
+      const ins = this.db.prepare('INSERT INTO panel_roles(panel,role,label,emoji,style,position) VALUES(?,?,?,?,?,?)');
+      choices.forEach((c,n) => ins.run(id,c.roleId||c.role,c.label,c.emoji||null,Number.isInteger(c.style)?c.style:2,n));
+      return this.panel(guild,id);
+    });
+  }
+  panel(guild,id) {
+    const row = this.db.prepare('SELECT * FROM published_panels WHERE guild=? AND id=?').get(guild,id);
+    if (!row) return null;
+    return {...row, single_choice: !!row.single_choice,
+      choices: this.db.prepare('SELECT role,label,emoji,style,position FROM panel_roles WHERE panel=? ORDER BY position').all(id)};
+  }
+  panels(guild,kind=null) {
+    const rows = kind
+      ? this.db.prepare('SELECT id FROM published_panels WHERE guild=? AND kind=? ORDER BY updated DESC').all(guild,kind)
+      : this.db.prepare('SELECT id FROM published_panels WHERE guild=? ORDER BY updated DESC').all(guild);
+    return rows.map(r => this.panel(guild,r.id));
+  }
+  panelByMessage(guild,channel,message) {
+    const row = this.db.prepare('SELECT id FROM published_panels WHERE guild=? AND channel=? AND message=?').get(guild,channel,message);
+    return row ? this.panel(guild,row.id) : null;
+  }
+  deletePanel(guild,id) { return this.db.prepare('DELETE FROM published_panels WHERE guild=? AND id=?').run(guild,id).changes > 0; }
+  recordMemberEvent(guild,user,kind) {
+    this.db.prepare('INSERT INTO member_events(guild,user,kind,created) VALUES(?,?,?,?)').run(guild,user,kind,Date.now());
+  }
+  presence() { return this.db.prepare('SELECT * FROM bot_presence WHERE id=1').get() || null; }
+  setPresence(status,activityType,activityName) {
+    this.db.prepare(`INSERT INTO bot_presence(id,status,activity_type,activity_name,updated) VALUES(1,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET status=excluded.status,activity_type=excluded.activity_type,
+      activity_name=excluded.activity_name,updated=excluded.updated`).run(status,activityType,activityName,Date.now());
+    return this.presence();
   }
   removeRole(guild, role) { return this.db.prepare('DELETE FROM selfroles WHERE guild=? AND role=?').run(guild,role).changes; }
   ticket(guild, channel) { return this.db.prepare('SELECT * FROM tickets WHERE guild=? AND channel=?').get(guild,channel); }
@@ -308,5 +384,25 @@ export class Store {
     this.db.prepare("UPDATE notice_jobs SET state='pending' WHERE guild=? AND notice=? AND revision=? AND minutes=? AND state='sending' AND messages='[]'").run(guild,id,revision,minutes);
   }
   recoverNoticeJobs() { this.db.prepare("UPDATE notice_jobs SET state='unknown',error='Interrupted during send; inspect channel before scheduling again' WHERE state='sending'").run(); }
+  createPoll(guild,channel,creator,title,question,options,anonymous,requiredRole,ends) {
+    const id=randomBytes(4).toString('hex');
+    this.db.prepare('INSERT INTO polls(id,guild,channel,creator,title,question,options_json,anonymous,required_role,created,ends) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+      .run(id,guild,channel,creator,title,question,JSON.stringify(options),anonymous?1:0,requiredRole||null,Date.now(),ends);
+    return this.poll(guild,id);
+  }
+  poll(guild,id) { const row=this.db.prepare('SELECT * FROM polls WHERE guild=? AND id=?').get(guild,id);return row?{...row,options:JSON.parse(row.options_json)}:null; }
+  pollMessage(guild,id,message) { this.db.prepare('UPDATE polls SET message=? WHERE guild=? AND id=?').run(message,guild,id); }
+  votePoll(guild,id,user,choice,now=Date.now()) {
+    return this.transaction(()=>{
+      const row=this.poll(guild,id);
+      if(!row||row.status!=='open'||row.ends<=now||!Number.isInteger(choice)||choice<0||choice>=row.options.length)return {ok:false};
+      this.db.prepare('INSERT INTO poll_votes(poll,user,choice,created) VALUES(?,?,?,?) ON CONFLICT(poll,user) DO UPDATE SET choice=excluded.choice,created=excluded.created').run(id,user,choice,now);
+      return {ok:true,changed:true};
+    });
+  }
+  pollCounts(id) { return this.db.prepare('SELECT choice,COUNT(*) count FROM poll_votes WHERE poll=? GROUP BY choice').all(id); }
+  pollVoteOf(id,user) { return this.db.prepare('SELECT choice FROM poll_votes WHERE poll=? AND user=?').get(id,user)?.choice??null; }
+  pollVoters(id,choice) { return this.db.prepare('SELECT user FROM poll_votes WHERE poll=? AND choice=? ORDER BY created').all(id,choice).map(r=>r.user); }
+  closePoll(guild,id) { return this.db.prepare("UPDATE polls SET status='closed' WHERE guild=? AND id=? AND status='open'").run(guild,id).changes>0; }
   close() { this.db.close(); }
 }

@@ -92,6 +92,16 @@ export const commands = [
     sub('delete','Staff: delete a closed ticket',[bool('confirm','Set true to permanently delete this ticket channel')]),
     sub('transcript','Download up to 500 ticket messages as a text file')
   ]),
+  cmd('vote','Create and manage kingdom/community polls',null,[
+    sub('create','Create a poll with 2–5 choices',[
+      str('title','Poll headline',true,150),str('question','What are members voting on?',true,500),
+      str('option1','First choice',true,80),str('option2','Second choice',true,80),
+      str('option3','Third choice (optional)',false,80),str('option4','Fourth choice (optional)',false,80),str('option5','Fifth choice (optional)',false,80),
+      int('duration','Voting duration in minutes (default 1440; max 10080)',false,1,10080),bool('anonymous','Hide voter identities in public results'),
+      role('required_role','Only members with this role may vote'),channel('channel','Where to post the poll; defaults to this channel')]),
+    sub('close','Close a poll early',[str('poll_id','Poll ID shown on the poll',true,12)]),
+    sub('results','View poll results',[str('poll_id','Poll ID shown on the poll',true,12)])
+  ]),
   cmd('selfrole','Configure safe interest and event roles',P.ManageGuild,[
     sub('add','Allow a role on the self-role panel',[role('role','Safe member/interest role',true),str('label','Button label',true,60)]),
     sub('remove','Remove an allowed role',[role('role','Role to remove',true)]),

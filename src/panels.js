@@ -92,7 +92,8 @@ export async function ticketAction(i,store,action) {
     if(!config.ticketCategory||!config.supportRole) throw new UserError('Run /setup tickets first.');
     const chosen=i.options.getChannel('channel');
     const {channel}=await staffChannel(i,chosen?.id||config.ticketPanelChannel||i.channelId);
-    await channel.send({embeds:[embed(store,i.guildId,config.ticketPanelTitle,config.ticketPanelText)],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:open').setLabel('Open a ticket').setStyle(ButtonStyle.Primary))],allowedMentions:noMentions});
+    const panelMessage=await channel.send({embeds:[embed(store,i.guildId,config.ticketPanelTitle,config.ticketPanelText)],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ticket:open').setLabel('Open a ticket').setStyle(ButtonStyle.Primary))],allowedMentions:noMentions});
+    store.recordPanel(i.guildId,{kind:'ticket',channel:channel.id,message:panelMessage.id,title:config.ticketPanelTitle,description:config.ticketPanelText||''});
     if(chosen)store.configure(i.guildId,{ticketPanelChannel:channel.id});
     return i.editReply('Ticket panel posted.');
   }
@@ -150,19 +151,38 @@ export async function selfroleCommand(i,store) {
   for(let n=0;n<roles.length;n+=5) rows.push(new ActionRowBuilder().addComponents(roles.slice(n,n+5).map(r=>new ButtonBuilder().setCustomId(`role:${r.role}`).setLabel(clip(r.label,60)).setStyle(ButtonStyle.Secondary))));
   const chosen=i.options.getChannel('channel');
   const {channel}=await staffChannel(i,chosen?.id||store.settings(i.guildId).selfRolePanelChannel||i.channelId);
-  await channel.send({embeds:[embed(store,i.guildId,'Choose your roles','Press a button to add or remove a role. You can change your choices any time.')],components:rows,allowedMentions:noMentions});
+  const panelMessage=await channel.send({embeds:[embed(store,i.guildId,'Choose your roles','Press a button to add or remove a role. You can change your choices any time.')],components:rows,allowedMentions:noMentions});
+  store.recordPanel(i.guildId,{kind:'selfrole',channel:channel.id,message:panelMessage.id,title:'Choose your roles',
+    description:'Press a button to add or remove a role. You can change your choices any time.',
+    choices:roles.map(r=>({roleId:r.role,label:clip(r.label,60),style:2}))});
   if(chosen)store.configure(i.guildId,{selfRolePanelChannel:channel.id});
   return i.editReply('Self-role panel posted.');
 }
 
 export async function roleButton(i,store,roleId) {
-  return withLock(operationLocks,`role:${i.guildId}:${i.user.id}:${roleId}`,async()=>{
-    if(!store.roles(i.guildId).some(row=>row.role===roleId)) throw new UserError('This role is no longer available.');
+  const row=store.roleRow(i.guildId,roleId);
+  const group=row?.choice_group||null;
+  // Lock per choice group so two fast clicks in one single-choice panel cannot race.
+  return withLock(operationLocks,`role:${i.guildId}:${i.user.id}:${group||roleId}`,async()=>{
+    const current=store.roleRow(i.guildId,roleId);
+    if(!current) throw new UserError('This role is no longer available.');
     const role=await safeRole(i.guild,roleId,store.settings(i.guildId));
     const member=await i.guild.members.fetch({user:i.user.id,force:true});
     const has=member.roles.cache.has(role.id);
-    if(has) await member.roles.remove(role,'Self-role button');
-    else await member.roles.add(role,'Self-role button');
-    return i.editReply(`${has?'Removed':'Added'} role: ${role.name}.`);
+    if(has) {
+      await member.roles.remove(role,'Self-role button');
+      return i.editReply(`Removed role: ${role.name}.`);
+    }
+    await member.roles.add(role,'Self-role button');
+    let removed=[];
+    if(current.choice_group) {
+      const siblings=store.groupRoles(i.guildId,current.choice_group)
+        .map(r=>r.role).filter(id=>id!==roleId&&member.roles.cache.has(id));
+      if(siblings.length) {
+        await member.roles.remove(siblings,'Single-choice self-role panel');
+        removed=siblings.map(id=>i.guild.roles.cache.get(id)?.name).filter(Boolean);
+      }
+    }
+    return i.editReply(`Added role: ${role.name}.${removed.length?` Removed: ${removed.join(', ')}.` : ''}`);
   });
 }

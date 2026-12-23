@@ -9,6 +9,7 @@ import { governorCommand,kvkCommand,privateSetupChannel } from './kvk.js';
 import { scheduleEvent } from './event-service.js';
 import { welcomePresets,welcomeColor,welcomeImageURL,saveWelcomeBanner,removeWelcomeBanner,welcomePayload } from './welcome.js';
 import { calculateDKP,clip,noMentions,parseDuration,parseUTC,plain,safeLog,UserError,withLock } from './util.js';
+import { voteCommand,pollButton } from './polls.js';
 
 async function setup(i,store) {
   const action=i.options.getSubcommand();
@@ -284,6 +285,7 @@ export async function handleCommand(i,store) {
   if(i.commandName==='ticket') return ticketAction(i,store,i.options.getSubcommand());
   if(i.commandName==='selfrole') return selfroleCommand(i,store);
   if(i.commandName==='event') return events(i,store);
+  if(i.commandName==='vote') return voteCommand(i,store);
   if(i.commandName==='dkp') {
     const [a,b,c,d]=['t5_deaths','t4_deaths','t5_kills','t4_kills'].map(key=>i.options.getInteger(key,true));
     return i.editReply(`**DKP: ${calculateDKP(a,b,c,d).toLocaleString('en-US')}**\n2777 formula: T5 deaths × 7 + T4 deaths × 5 + T5 kills × 5 + T4 kills × 3.\nManual calculator; enter your own verified troop counts.`);
@@ -291,13 +293,14 @@ export async function handleCommand(i,store) {
   if(i.commandName==='ping') return i.editReply(`Online · gateway ${Math.round(i.client.ws.ping)} ms · process uptime ${Math.floor(process.uptime()/60)} minutes.`);
   if(i.commandName==='invite') return i.editReply(`Install this separate bot in another server:\n${inviteUrl(i.client.user.id)}\nA server manager completes the invite, then runs /setup there.`);
   if(i.commandName==='help') return i.editReply({embeds:[embed(store,i.guildId,'Guildwarden commands',
-    '**Moderation**\n/warn · /warnings · /removewarn · /cases · /kick · /ban · /unban · /timeout · /untimeout · /clear · /slowmode · /lock · /unlock\n\n**Community**\n/ticket · /selfrole · /announce (optional everyone:True) · /welcome preview\n\n**Scheduled notices**\n/notice schedule · /notice upload · /notice list · /notice view · /notice edit · /notice cancel · /notice templates\n\n**KvK stats**\n/id governor_id:<your ID> in the linked stats channel\nStaff: /kvk upload (private Excel + channel picker) · /kvk list · /kvk info · /kvk history · /kvk rename · /kvk move · /kvk archive · /kvk remove\n\n**Rise of Kingdoms**\n/event create · /event list · /event cancel · /event roster · /event status · /dkp\n\n**Setup**\n/setup · /settings · /invite · /ping\n\nStaff commands require the corresponding Discord permissions. Each server’s settings and records are independent.')],allowedMentions:noMentions});
+    '**Moderation**\n/warn · /warnings · /removewarn · /cases · /kick · /ban · /unban · /timeout · /untimeout · /clear · /slowmode · /lock · /unlock\n\n**Community**\n/ticket · /selfrole · /announce (optional everyone:True) · /welcome preview\n\n**Scheduled notices**\n/notice schedule · /notice upload · /notice list · /notice view · /notice edit · /notice cancel · /notice templates\n\n**KvK stats**\n/id governor_id:<your ID> in the linked stats channel\nStaff: /kvk upload (private Excel + channel picker) · /kvk list · /kvk info · /kvk history · /kvk rename · /kvk move · /kvk archive · /kvk remove\n\n**Rise of Kingdoms**\n/event create · /event list · /event cancel · /event roster · /event status · /dkp\n/vote create · /vote results · /vote close\n\n**Setup**\n/setup · /settings · /invite · /ping\n\nStaff commands require the corresponding Discord permissions. Each server’s settings and records are independent.')],allowedMentions:noMentions});
   throw new UserError('Unknown command. Run /help.');
 }
 
 export async function handleButton(i,store) {
   const [kind,id,choice]=i.customId.split(':');
   if(kind==='ticket'&&['open','close','transcript'].includes(id)) return ticketAction(i,store,id);
+  if(kind==='poll'&&/^\d+$/.test(choice||'')) return pollButton(i,store,id,choice);
   if(kind==='role'&&/^\d{17,20}$/.test(id||'')) return roleButton(i,store,id);
   if(kind==='event'&&['going','declined','clear'].includes(choice)) {
     const row=store.event(i.guildId,id);

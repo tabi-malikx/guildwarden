@@ -31,9 +31,21 @@ function task(label,fn) {
   };
 }
 
+let presenceUpdated=0;
+function applyPresence(user){
+  const saved=store.presence();
+  if(saved&&saved.updated===presenceUpdated)return;
+  presenceUpdated=saved?.updated||0;
+  const status=['online','idle','dnd','invisible'].includes(saved?.status)?saved.status:'online';
+  const type=[0,1,2,3,5].includes(saved?.activity_type)?saved.activity_type:ActivityType.Watching;
+  const name=(saved?.activity_name||'Guildwarden · /help').slice(0,128);
+  user.setPresence({activities:name?[{name,type}]:[],status});
+}
 client.once(Events.ClientReady,ready=>{
   console.log(`${env.name} ready as ${ready.user.tag} in ${ready.guilds.cache.size} servers.`);
-  ready.user.setPresence({activities:[{name:'Guildwarden · /help',type:ActivityType.Watching}],status:'online'});
+  applyPresence(ready.user);
+  const presenceTimer=setInterval(()=>{try{applyPresence(ready.user);}catch(error){safeLog('Presence',error);}},30000);
+  presenceTimer.unref();
   stopScheduler=startScheduler(client,store);
 });
 
@@ -41,6 +53,7 @@ client.on(Events.InteractionCreate,task('Interaction',i=>dispatchInteraction(i,s
 
 client.on(Events.MessageCreate,task('AutoMod',createAutoMod(store)));
 client.on(Events.GuildMemberAdd,task('Member join',async member=>{
+  store.recordMemberEvent(member.guild.id,member.id,'join');
   const config=store.settings(member.guild.id);
   if(config.autoRole&&!member.user.bot) {
     try {const role=await safeRole(member.guild,config.autoRole,config);await member.roles.add(role,'Configured welcome auto-role');}
@@ -55,6 +68,7 @@ client.on(Events.GuildMemberAdd,task('Member join',async member=>{
   await log(store,member.guild,member.user.bot?'Bot joined':'Member joined',`<@${member.id}> (${member.id})\nAccount created <t:${Math.floor(member.user.createdTimestamp/1000)}:R>.`);
 }));
 client.on(Events.GuildMemberRemove,task('Member leave',async member=>{
+  store.recordMemberEvent(member.guild.id,member.id,'leave');
   await log(store,member.guild,member.user?.bot?'Bot left':'Member left',`${plain(member.user?.tag||member.id)} (${member.id})`);
 }));
 
