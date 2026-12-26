@@ -20,6 +20,7 @@ This is a fresh implementation of those features. Morphic's original source was 
 | Rise of Kingdoms | Headline/body form → date → exact hour/minute → ping Yes/No, full event messages delivered at their scheduled UTC time, local-time display, manual 2777 DKP calculator; existing RSVP events retain their records |
 | KvK stats | Staff-only XLSX uploads, channel dropdown, one KvK per linked channel, public `/id` lookup cards in that channel, all uploaded columns, pagination, KP/dead progress and fun titles, safe refresh, archive/rename/move/remove, private upload history |
 | Hosting | Separate PM2 app, restart-safe database, live database backup script, modest message cache |
+| Web dashboard | Landing page + full per-server admin dashboard (`dashboard/`) backed by a Discord-OAuth API (`api/`, v2.0.0): welcome/self-role builders, announcements, scheduled notices, events/DKP, tickets, moderation actions, KvK upload/lookup, members, analytics, polls, backup/audit. See [api/README.md](api/README.md) |
 
 There are 28 top-level slash commands. AutoMod and mass mentions start disabled. New event messages are saved privately and sent to the chosen channel at their scheduled time with the selected ping. Existing events keep their previous reminder behavior. KvK stats come from staff-uploaded workbooks; no live game-account data or RoK statistics API is included.
 
@@ -223,7 +224,7 @@ Run `/invite` or `npm run invite` and give the resulting link to the other serve
 - KvK uploads are validated before a single transaction replaces the chosen KvK's rows. Bad uploads keep the previous revision. Refreshing a KvK replaces its entire table; upload metadata is not a historical stat snapshot. `/id` posts a normal stats card only in that KvK's linked channel, even when selected from another channel. Cards include every imported column across pages and never include source attachment details. See [KVK-STATS.md](KVK-STATS.md) for limits and access rules.
 - Reminder checks run every 15 seconds. Reminders can be late during outages. Reminders over 15 minutes late are marked `missed`; pre-event reminders are skipped once the event starts. Future reminders survive restarts.
 - Delivery is best effort. Each reminder is claimed before the API send. Failed or uncertain attempts are recorded and not automatically retried, to avoid repeated mass mentions. A crash during a send becomes `unknown` after restart. Check `/event status`; send a manual `/announce` if needed. Cancellation stops pending reminders; an already in-flight send may still finish.
-- Removing the bot from a server retains that server's private database records for reinstall/backup. There is no automatic data-retention purge or web dashboard in this version.
+- Removing the bot from a server retains that server's private database records for reinstall/backup. There is no automatic data-retention purge. The optional web dashboard in `dashboard/` + `api/` runs next to the bot; the bot token stays on the server and is never sent to the browser.
 
 ## Validation
 

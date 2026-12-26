@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guildwarden — Discord Dashboard</title>
+<meta name="theme-color" content="#060a14"><link rel="icon" href="assets/augusta-emblem.webp" type="image/webp"><link rel="apple-touch-icon" href="assets/augusta-emblem.webp">
+<meta name="description" content="Guildwarden dashboard: welcome, self-roles, tickets, automod, announcements and KvK camp guide.">
+<style>
+:root{
+--bg:#060a14;--bg2:#0a1120;--panel:#0d1526;--panel2:#111c33;--panel3:#16233f;
+--line:#1e2c4d;--line2:#2a3d68;--text:#f2f5ff;--muted:#a7b6d9;--faint:#7e90b8;
+--gold:#f2c14e;--gold2:#d99a1f;--blue:#4f8cff;--blurple:#5865f2;--green:#3ddc84;--red:#ff6b6b;
+--r:16px;--r-sm:11px;--shadow:0 20px 55px rgba(0,0,0,.42);--shadow-sm:0 8px 24px rgba(0,0,0,.3);
+--ring:0 0 0 3px rgba(88,101,242,.45)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+background:
+ radial-gradient(1000px 560px at 85% -12%,rgba(60,110,230,.32),transparent 62%),
+ radial-gradient(820px 480px at -10% -6%,rgba(242,193,78,.14),transparent 58%),
+ linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.5;min-height:100vh}
+::selection{background:rgba(242,193,78,.35)}
+::-webkit-scrollbar{width:10px;height:8px}::-webkit-scrollbar-thumb{background:#24365e;border-radius:99px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+a{color:#93b8ff}
+:focus{outline:none}:focus-visible{box-shadow:var(--ring);border-radius:8px}
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(1.4);background:rgba(6,10,20,.78);border-bottom:1px solid rgba(42,61,104,.65)}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:13px;padding:12px 0;min-height:66px}
+.logo{width:42px;height:42px;flex:none;border-radius:13px;background:linear-gradient(145deg,#ffd97a,var(--gold2));display:grid;place-items:center;color:#171106;box-shadow:0 8px 22px rgba(242,193,78,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+.logo svg{width:24px;height:24px}
+.brand{font-weight:850;font-size:19px;letter-spacing:-.02em;line-height:1.15}
+.tag{color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.04em}
+.spacer{flex:1}
+#userBox{display:flex;gap:10px;align-items:center;background:rgba(17,28,51,.75);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 5px}
+#userBox .avatar{width:34px;height:34px;border-radius:50%}
+#userName{font-size:14px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logoutBtn{padding:8px 14px;border-radius:999px;min-height:38px}
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line2);background:linear-gradient(180deg,var(--panel3),var(--panel2));color:var(--text);
+padding:11px 18px;min-height:46px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;
+display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s}
+.btn:hover{border-color:#3d5a9e;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(135deg,#6a76ff,var(--blurple) 45%,#3c80f6);border:0;color:#fff;box-shadow:0 10px 26px rgba(88,101,242,.4)}
+.btn.gold{background:linear-gradient(135deg,#ffd97a,var(--gold) 45%,var(--gold2));color:#1c1404;border:0;box-shadow:0 10px 26px rgba(242,193,78,.28)}
+.btn.danger{border-color:rgba(255,107,107,.45);color:#ffb4b4;background:rgba(255,92,92,.07)}
+.btn.danger:hover{border-color:var(--red)}
+.btn.small{padding:8px 14px;min-height:40px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+/* ---------- hero / landing ---------- */
+.hero{padding:64px 0 34px;display:grid;grid-template-columns:1.18fr .82fr;gap:34px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.08);border-radius:999px;color:#ffd97a;font-size:12.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(61,220,132,.18)}
+h1{font-size:clamp(42px,6.4vw,72px);line-height:1.0;letter-spacing:-.03em;margin:20px 0 18px;font-weight:880}
+h1 span{background:linear-gradient(92deg,#ffe29a,var(--gold) 55%,#e8a71c);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0 0 8px;font-size:23px;letter-spacing:-.015em;font-weight:800}
+h3{margin:0 0 6px;font-size:16.5px;font-weight:760}
+.lead{color:var(--muted);font-size:18px;line-height:1.62;max-width:56ch}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);background:rgba(17,28,51,.6);border-radius:999px;color:var(--muted);font-size:12.5px;font-weight:650}
+.trust{display:flex;gap:10px;align-items:flex-start;margin-top:22px;color:var(--faint);font-size:13.5px;max-width:56ch}
+.trust svg{flex:none;width:18px;height:18px;color:var(--green);margin-top:1px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:12px 0 40px}
+.feature{background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 55%),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:transform .18s,border-color .18s}
+.feature:hover{transform:translateY(-3px);border-color:var(--line2)}
+.feature .fic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(88,101,242,.14);color:#9db4ff;margin-bottom:14px}
+.feature .fic svg{width:22px;height:22px}
+.feature p{color:var(--muted);margin:0;font-size:14.5px;line-height:1.6}
+/* ---------- cards / forms ---------- */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 46%),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm)}
+.card>h2:first-child{padding-bottom:14px;border-bottom:1px solid rgba(30,44,77,.8);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.muted{color:var(--muted);line-height:1.6}.small{font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+label{font-size:13px;color:var(--muted);display:grid;gap:8px;font-weight:680;letter-spacing:.01em}
+input,select,textarea{width:100%;background:#0a1224;color:var(--text);border:1px solid var(--line2);border-radius:var(--r-sm);
+padding:12px 14px;min-height:48px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#5f719c}
+input:hover,select:hover,textarea:hover{border-color:#38548f}
+input:focus,select:focus,textarea:focus{border-color:var(--blurple);box-shadow:var(--ring)}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a7b6d9' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+input[type=color]{height:48px;padding:5px;cursor:pointer}
+input[type=datetime-local]{color-scheme:dark}
+.check{display:flex;align-items:center;gap:12px;background:#0a1224;border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 15px;color:var(--text);cursor:pointer;min-height:52px;font-size:14.5px}
+.check:hover{border-color:#38548f}
+.check input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;min-height:26px;flex:none;margin:0;border-radius:999px;background:#22345c;border:1px solid var(--line2);position:relative;cursor:pointer;transition:background .18s;padding:0}
+.check input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#dbe6ff;transition:transform .18s}
+.check input[type=checkbox]:checked{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:transparent}
+.check input[type=checkbox]:checked::after{transform:translateX(20px);background:#1c1404}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+code{background:#0a1224;border:1px solid var(--line);padding:2px 7px;border-radius:7px;color:#ffd97a;font-size:.92em;word-break:break-all}
+.step{border-top:3px solid var(--gold)}
+/* ---------- server picker ---------- */
+#picker{padding:34px 0 36px}
+.server{display:flex;gap:15px;align-items:center;width:100%;text-align:left;padding:18px;border-radius:var(--r);min-height:84px}
+.server:hover{border-color:rgba(242,193,78,.55)}
+.server img,.avatar{width:52px;height:52px;border-radius:15px;object-fit:cover;background:#1b2a4a;flex:none}
+.initials{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#2a4376,#182a4f);display:grid;place-items:center;font-weight:850;flex:none;color:#cfe0ff}
+.server b{font-size:16.5px}
+/* ---------- app shell ---------- */
+#dashboard{padding:22px 0 10px}
+.server-bar{display:flex;gap:15px;align-items:center;padding:17px 20px;margin-bottom:18px;border-radius:var(--r)}
+.server-bar h2{margin:0;padding:0;border:0;font-size:21px}
+#dashIcon img,#dashIcon .initials{width:54px;height:54px;border-radius:16px}
+.app-shell{display:grid;grid-template-columns:248px minmax(0,1fr);gap:22px;align-items:start}
+.tabs{position:sticky;top:88px;display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 40%),var(--panel);
+border:1px solid var(--line);border-radius:var(--r);padding:14px 10px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 110px);overflow:auto}
+.nav-group{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);padding:14px 12px 6px}
+.nav-group:first-child{padding-top:2px}
+.tab{display:flex;align-items:center;gap:11px;width:100%;text-align:left;white-space:nowrap;background:transparent;border:1px solid transparent;
+color:var(--muted);padding:11px 12px;min-height:46px;border-radius:11px;font:inherit;font-weight:680;font-size:14.5px;cursor:pointer;transition:background .15s,color .15s}
+.tab svg{width:19px;height:19px;flex:none;opacity:.85}
+.tab:hover{background:rgba(88,101,242,.1);color:var(--text);transform:none;box-shadow:none}
+.tab.active{background:linear-gradient(92deg,rgba(242,193,78,.18),rgba(242,193,78,.06));color:#ffe29a;border-color:rgba(242,193,78,.35)}
+.tab.active svg{color:var(--gold);opacity:1}
+.dash-main{min-width:0}
+.section{display:none;padding-bottom:46px}
+.section.active{display:block;animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* overview stats */
+#ovStats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#ovStats .card,#ovStats>*{padding:18px}
+.stat{font-size:32px;font-weight:880;letter-spacing:-.02em;color:var(--gold);line-height:1.1}
+/* ---------- lists ---------- */
+.list{display:grid;gap:11px;margin-top:16px}
+.item{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),#0a1224;border:1px solid var(--line);border-radius:14px;padding:16px 17px;transition:border-color .15s}
+.item:hover{border-color:var(--line2)}
+.item .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.item .row b{flex:1;min-width:140px;font-size:15.5px}
+.item .actions{margin-top:12px}
+.list:empty::after{content:"Nothing here yet.";color:var(--faint);font-size:14px;padding:6px 2px}
+/* ---------- discord embed preview ---------- */
+.embed{background:#1e1f22;border:1px solid #2b2d31;border-left:5px solid var(--blue);border-radius:10px;padding:16px 18px;max-width:560px;color:#dbdee1;box-shadow:0 12px 32px rgba(0,0,0,.35);line-height:1.55;word-break:break-word}
+.embed .et{font-weight:800;color:#f2f3f5;margin-bottom:7px;font-size:16px}
+.embed .ef{color:#b5bac1;font-size:12.5px;margin-top:12px}
+.embed img{max-width:100%;border-radius:8px;margin-top:12px}
+.mention{background:rgba(88,101,242,.4);color:#dee0fc;border-radius:5px;padding:0 5px;font-weight:650}
+.previewbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pbtn{padding:9px 15px;min-height:40px;border-radius:9px;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.primaryb{background:#5865f2}.secondaryb{background:#4e5058}.successb{background:#248046}.dangerb{background:#da373c}
+.choice{display:grid;grid-template-columns:1.25fr .55fr .8fr 1.25fr auto;gap:10px;margin-bottom:11px;align-items:center}
+.choice .cRemove{min-height:48px;padding:0 15px}
+/* ---------- toast / footer ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(100px);background:#101d38;border:1px solid var(--line2);
+padding:14px 20px;border-radius:14px;z-index:60;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);max-width:92vw;font-weight:650;box-shadow:var(--shadow)}
+#toast.show{transform:translateX(-50%)}
+#toast.err{border-color:var(--red)}#toast.ok{border-color:var(--green)}
+.hidden{display:none!important}
+footer{border-top:1px solid rgba(30,44,77,.8);color:var(--faint);padding:26px 0 44px;font-size:13.5px}
+/* ---------- responsive ---------- */
+@media(max-width:1020px){
+ .app-shell{grid-template-columns:1fr}
+ .tabs{position:sticky;top:66px;z-index:40;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:9px;gap:7px;max-height:none;scrollbar-width:none;border-radius:14px}
+ .tabs::-webkit-scrollbar{display:none}
+ .nav-group{display:none}
+ .tab{width:auto;flex:none;padding:10px 15px;border:1px solid var(--line);background:rgba(17,28,51,.65)}
+ .tab.active{border-color:rgba(242,193,78,.5)}
+}
+@media(max-width:760px){
+ .wrap{padding:0 15px}
+ .nav .tag{display:none}
+ .brand{font-size:17px}
+ #userName{display:none}
+ #logoutBtn{min-height:40px;padding:8px 13px}
+ .hero{grid-template-columns:1fr;padding:38px 0 24px;gap:24px}
+ .lead{font-size:16.5px}
+ .card{padding:19px 17px}
+ .choice{grid-template-columns:1fr 1fr}
+ .form{grid-template-columns:1fr}
+ .actions .btn{flex:1}
+ .server-bar{padding:15px}
+ #refreshBtn{flex:none}
+ .tabs{top:64px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* ===== SWEET LAYER: backgrounds, glass, glow (visual only) ===== */
+:root{--glass:rgba(13,21,38,.72);--glass2:rgba(17,28,51,.62);--goldline:rgba(242,193,78,.16)}
+body{background:linear-gradient(180deg,#0a1120,#060a14 420px)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+background:
+ linear-gradient(180deg,rgba(6,10,20,.82),rgba(6,10,20,.93) 55%,rgba(6,10,20,.97)),
+ url("assets/augusta-poster.webp") center top/cover no-repeat,
+ radial-gradient(1000px 560px at 85% -12%,rgba(60,110,230,.35),transparent 62%),
+ linear-gradient(180deg,#0a1120,#060a14)}
+body::after{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.55;
+background:
+ radial-gradient(520px 340px at 12% 8%,rgba(242,193,78,.14),transparent 65%),
+ radial-gradient(640px 420px at 88% 22%,rgba(88,101,242,.18),transparent 65%),
+ radial-gradient(480px 320px at 55% 92%,rgba(60,180,230,.09),transparent 65%),
+ repeating-linear-gradient(0deg,rgba(147,184,255,.028) 0 1px,transparent 1px 44px),
+ repeating-linear-gradient(90deg,rgba(147,184,255,.028) 0 1px,transparent 1px 44px);
+animation:orbDrift 26s ease-in-out infinite alternate}
+@keyframes orbDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-26px,0)}}
+main,footer{position:relative;z-index:1}
+header{background:rgba(6,10,20,.66);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--goldline);box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.logo{background:none;box-shadow:0 8px 24px rgba(242,193,78,.35);overflow:hidden;border:1px solid rgba(242,193,78,.5)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{background:linear-gradient(92deg,#fff,#ffe29a 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#userBox{background:var(--glass2);backdrop-filter:blur(12px);border-color:var(--goldline)}
+/* hero full-bleed art */
+.hero{position:relative;border:1px solid var(--goldline);border-radius:26px;padding:56px 44px 44px;margin-top:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;
+background:linear-gradient(92deg,rgba(6,10,20,.94) 30%,rgba(6,10,20,.62) 62%,rgba(6,10,20,.34)),url("assets/augusta-poster.webp") center/cover no-repeat,linear-gradient(135deg,#12234a,#060a14)}
+.hero::after{content:"";position:absolute;inset:auto -10% -55% 35%;height:70%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,rgba(242,193,78,.22),transparent);filter:blur(10px)}
+.hero>*{position:relative;z-index:1}
+h1 span{background:linear-gradient(92deg,#ffe29a,var(--gold) 35%,#fff3cf 55%,#e8a71c 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineText 7s ease-in-out infinite}
+@keyframes shineText{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.eyebrow{backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(242,193,78,.14)}
+.pill{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--glass2);border-color:var(--goldline);backdrop-filter:blur(8px)}
+/* glass cards everywhere */
+.card,.feature,.tabs,.server-bar{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 46%),var(--glass);border:1px solid var(--goldline);backdrop-filter:blur(16px) saturate(1.35);box-shadow:0 22px 55px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+.card>h2:first-child{border-bottom:1px solid var(--goldline)}
+.feature{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.feature::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--blue),transparent);opacity:.75}
+.feature:hover,.server:hover{transform:translateY(-4px);border-color:rgba(242,193,78,.5);box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 0 1px rgba(242,193,78,.12),0 14px 44px rgba(242,193,78,.1)}
+.feature .fic{background:linear-gradient(145deg,rgba(242,193,78,.22),rgba(88,101,242,.18));color:#ffd97a;border:1px solid var(--goldline);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+/* server picker art strip */
+.server{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent),var(--glass);backdrop-filter:blur(14px)}
+.server::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--gold),#ffe29a,var(--blue))}
+.server::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:url("assets/augusta-emblem.webp") center/cover;opacity:.13;pointer-events:none}
+.server>*{position:relative;z-index:1}
+/* sidebar emblem + glowing active */
+.tabs::before{content:"";display:block;height:92px;margin:2px 4px 8px;border-radius:14px;border:1px solid var(--goldline);
+background:linear-gradient(180deg,rgba(6,10,20,.05),rgba(6,10,20,.55)),url("assets/augusta-emblem.webp") center 38%/cover no-repeat,#0a1224;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.tab{transition:background .18s,color .18s,box-shadow .18s,transform .18s}
+.tab:hover{transform:translateX(2px)}
+.tab.active{background:linear-gradient(92deg,rgba(242,193,78,.32),rgba(242,193,78,.1) 70%,rgba(88,101,242,.14));border-color:rgba(242,193,78,.55);box-shadow:0 8px 24px rgba(242,193,78,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.server-bar{position:relative;overflow:hidden}
+.server-bar::after{content:"";position:absolute;right:-24px;top:50%;transform:translateY(-50%);width:190px;height:190px;border-radius:50%;background:url("assets/augusta-emblem.webp") center/cover;opacity:.14;pointer-events:none}
+.server-bar>*{position:relative;z-index:1}
+/* stat tiles */
+#ovStats>*{position:relative;overflow:hidden;transition:transform .18s,border-color .18s}
+#ovStats>*::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--gold),var(--blue))}
+#ovStats>*:hover{transform:translateY(-3px);border-color:rgba(242,193,78,.45)}
+.stat{background:linear-gradient(92deg,#ffe29a,var(--gold),#e8a71c);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* buttons shine */
+.btn{position:relative;overflow:hidden}
+.btn.gold,.btn.primary{box-shadow:0 12px 30px rgba(242,193,78,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.primary{box-shadow:0 12px 30px rgba(88,101,242,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.gold::after,.btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transition:left .55s ease}
+.btn.gold:hover::after,.btn.primary:hover::after{left:125%}
+/* glass inputs */
+input,select,textarea,.check{background:rgba(8,14,28,.72);backdrop-filter:blur(8px);border-color:rgba(74,102,168,.55)}
+input:focus,select:focus,textarea:focus{border-color:rgba(242,193,78,.75);box-shadow:0 0 0 3px rgba(242,193,78,.22),0 0 24px rgba(242,193,78,.12)}
+/* lists + previews + empty */
+.item{background:linear-gradient(180deg,rgba(255,255,255,.04),transparent),rgba(8,14,28,.66);border-color:rgba(74,102,168,.4);backdrop-filter:blur(10px);transition:transform .16s,border-color .16s,box-shadow .16s}
+.item:hover{transform:translateY(-2px);border-color:rgba(242,193,78,.42);box-shadow:0 16px 38px rgba(0,0,0,.38)}
+.embed{background:linear-gradient(180deg,rgba(255,255,255,.045),transparent),#1e1f22;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(242,193,78,.08)}
+.list:empty::after{content:"Nothing here yet.";display:block;text-align:center;padding:34px 16px 30px;color:var(--faint);font-size:14px;border:1px dashed rgba(242,193,78,.28);border-radius:14px;
+background:linear-gradient(rgba(6,10,20,.86),rgba(6,10,20,.86)),url("assets/augusta-emblem.webp") center/150px no-repeat}
+#toast{background:rgba(13,21,38,.92);backdrop-filter:blur(16px);border-color:rgba(242,193,78,.4)}
+footer{border-top:1px solid var(--goldline);background:linear-gradient(180deg,transparent,rgba(6,10,20,.7))}
+.section.active{animation:fadeUp .34s cubic-bezier(.2,.8,.25,1) both}
+@media(max-width:1020px){.tabs::before{display:none}.tab:hover{transform:none}}
+@media(max-width:760px){.hero{padding:34px 20px 28px;border-radius:20px;margin-top:16px}.hero::before{background:linear-gradient(180deg,rgba(6,10,20,.9),rgba(6,10,20,.78)),url("assets/augusta-poster.webp") center/cover no-repeat,#0a1120}}
+</style></head><body>
+<header><div class="wrap nav"><div class="logo" aria-hidden="true"><img src="assets/augusta-emblem.webp" alt=""></div><div><div class="brand">Guildwarden</div><div class="tag">Moderation • Community • KvK</div></div><div class="spacer"></div>
+<div id="userBox" class="hidden"><img id="userAvatar" class="avatar" alt=""><b id="userName"></b><button class="btn" id="logoutBtn">Logout</button></div>
+<a class="btn primary" id="loginTop" href="/auth/login">Login with Discord</a></div></header>
+
+<main class="wrap">
+<section class="hero" id="hero">
+<div><span class="eyebrow"><i></i>Live dashboard</span>
+<h1>Your server.<br><span>Your rules.</span></h1>
+<p class="lead">Write your own welcome embed, build click-to-get-role panels, set tickets and automod, send announcements — and open your camp KvK stats from Discord.</p>
+<div class="actions"><a class="btn primary" href="/auth/login">Login with Discord</a><a class="btn" href="#kvk">KvK Camp Guide</a></div>
+<div class="hero-pills"><span class="pill">Per-server admin control</span><span class="pill">KvK camp ready</span><span class="pill">All times UTC</span></div><p class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg><span>Only servers where you have <b>Manage Server</b> and Guildwarden is present will appear. Login is Discord OAuth — your bot token never leaves your server. To add Guildwarden to a new server, use <code>/invite</code> in Discord.</span></p></div>
+<div class="card"><h3>Discord preview</h3><div class="embed" id="heroEmbed"><div class="et">Welcome to the kingdom!</div><div>Welcome <b>@NewGovernor</b> — pick your camp role below and check your KvK stats with <code>/id</code>.</div><div class="previewbtns"><button class="pbtn primaryb">Camp A</button><button class="pbtn secondaryb">Fighter</button><button class="pbtn successb">Farmer</button></div><div class="ef">Guildwarden • Glad you're here</div></div></div>
+</section>
+<section class="features" id="features" aria-label="Features">
+<div class="feature"><div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11.5V14a5 5 0 0 0 10 0v-1.6"/><path d="M7 11.5a2.5 2.5 0 1 1 5 0"/><path d="M12 11.5a2.5 2.5 0 1 1 5 0"/><path d="M5 21h14"/></svg></div><h3>Welcome, your words</h3><p>Write your own welcome embed with channel mentions, banner, auto-role and a live Discord preview.</p></div>
+<div class="feature"><div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div><h3>Self-role panels</h3><p>Build click-to-get-role panels — you decide every button, emoji, style and assigned role.</p></div>
+<div class="feature"><div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Announcements &amp; notices</h3><p>Send announcements now or schedule notices and events in UTC, with reminders and pings.</p></div>
+<div class="feature"><div class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 17.5-3-3L3 23l-1-1 8.5-8.5-3-3L14 4l6-2-2 6-6.5 6.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div><h3>KvK camp tools</h3><p>Governor ID lookup, saved KvKs, DKP calculator and camp setup — built for kingdom camps.</p></div>
+</section>
+
+<section id="picker" class="hidden"><h2>Choose your server</h2><p class="muted" id="pickerMsg">Loading your servers…</p><div class="grid" id="serverGrid"></div></section>
+
+<section id="dashboard" class="hidden">
+<div class="card server-bar"><div id="dashIcon"></div><div><h2 id="dashName">Server</h2><div class="muted small" id="dashMeta"></div></div><div class="spacer"></div><button class="btn" id="refreshBtn">Refresh</button></div>
+<div class="app-shell">
+<nav class="tabs" id="tabs" aria-label="Dashboard sections"><div class="nav-group">General</div><button class="tab active" data-tab="overview" aria-label="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button><button class="tab" data-tab="botname" aria-label="Bot Name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Bot Name</span></button><div class="nav-group">Community</div><button class="tab" data-tab="welcome" aria-label="Welcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11.5V14a5 5 0 0 0 10 0v-1.6"/><path d="M7 11.5a2.5 2.5 0 1 1 5 0"/><path d="M12 11.5a2.5 2.5 0 1 1 5 0"/><path d="M5 21h14"/></svg><span>Welcome</span></button><button class="tab" data-tab="selfroles" aria-label="Self-Roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Self-Roles</span></button><button class="tab" data-tab="tickets" aria-label="Tickets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>Tickets</span></button><div class="nav-group">Communication</div><button class="tab" data-tab="polls" aria-label="Polls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Polls</span></button><button class="tab" data-tab="announce" aria-label="Announce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-7v16L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Announce</span></button><button class="tab" data-tab="notices" aria-label="Scheduled Notices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Scheduled Notices</span></button><button class="tab" data-tab="events" aria-label="Events &amp; DKP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Events &amp; DKP</span></button><div class="nav-group">Safety</div><button class="tab" data-tab="automod" aria-label="Automod &amp; Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg><span>Automod &amp; Alerts</span></button><button class="tab" data-tab="moderation" aria-label="Moderation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 12.5 5 22"/><path d="m16 16 2-2 3.5 3.5a2.1 2.1 0 0 1-3 3L15 19l1-3Z"/><path d="m8 3 13 13-3.5 1L5 5.5A2.1 2.1 0 0 1 8 3Z"/></svg><span>Moderation</span></button><button class="tab" data-tab="members" aria-label="Members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3.1 4.7"/></svg><span>Members</span></button><div class="nav-group">Setup</div><button class="tab" data-tab="setup" aria-label="Channels &amp; Roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg><span>Channels &amp; Roles</span></button><div class="nav-group">KvK</div><button class="tab" data-tab="kvk" aria-label="KvK Camp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 17.5-3-3L3 23l-1-1 8.5-8.5-3-3L14 4l6-2-2 6-6.5 6.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg><span>KvK Camp</span></button><div class="nav-group">Insights</div><button class="tab" data-tab="analytics" aria-label="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg><span>Analytics</span></button><button class="tab" data-tab="commands" aria-label="Commands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span>Commands</span></button><button class="tab" data-tab="backup" aria-label="Backup & Audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Backup & Audit</span></button></nav>
+<div class="dash-main">
+<div class="section active" id="tab-overview">
+<div class="card" style="margin-bottom:16px"><h2>Server overview</h2><p class="muted" id="ovBot">Loading bot info…</p>
+<div class="grid" id="ovStats"></div>
+<div class="actions"><button class="btn" id="inviteBtn">Copy bot invite link</button>
+<label style="flex:1;min-width:200px">Reset a feature<select id="resetFeature">
+<option value="">— Choose feature to turn off —</option><option value="welcome">Welcome</option><option value="logs">Staff logs</option>
+<option value="tickets">Tickets</option><option value="alerts">Alerts</option><option value="announcements">Announcements channel</option>
+<option value="timeline">Timeline channel</option><option value="bot_setup">Bot-setup channel</option><option value="automod">Automod</option>
+</select></label><button class="btn danger" id="resetBtn">Reset</button></div></div>
+<div class="grid">
+<div class="card"><h3>✏️ Bot name</h3><p class="muted">Rename the bot in this server.</p><button class="btn" data-goto="botname">Rename bot</button></div>
+<div class="card"><h3>📢 Announce</h3><p class="muted">Write and send an announcement now, with optional ping.</p><button class="btn" data-goto="announce">Write announcement</button></div>
+<div class="card"><h3>🗓️ Scheduled notices</h3><p class="muted">Schedule messages + reminders for later.</p><button class="btn" data-goto="notices">Schedule notice</button></div>
+<div class="card"><h3>⚔️ Camp KvK</h3><p class="muted">KvK list, Governor ID lookup, upload guide.</p><button class="btn gold" data-goto="kvk">Open KvK</button></div>
+<div class="card"><h3>👋 Welcome</h3><p class="muted">Admin-written welcome, preset, banner, auto-role, links.</p><button class="btn" data-goto="welcome">Edit welcome</button></div>
+<div class="card"><h3>🎭 Self-Roles</h3><p class="muted">Build click-to-get-role panels, manage saved roles.</p><button class="btn" data-goto="selfroles">Build panel</button></div>
+<div class="card"><h3>🎫 Tickets</h3><p class="muted">Ticket settings, publish panel, open tickets.</p><button class="btn" data-goto="tickets">Tickets</button></div>
+<div class="card"><h3>🛡️ Moderation</h3><p class="muted">Warn, kick, ban, timeout, clear, slowmode, lock — with Discord permission + hierarchy checks.</p><button class="btn" data-goto="moderation">Moderate</button></div>
+<div class="card"><h3>👥 Members</h3><p class="muted">Search members, create/edit roles, create channels.</p><button class="btn" data-goto="members">Members</button></div>
+<div class="card"><h3>🗳️ Polls</h3><p class="muted">Create votes, see results, close polls.</p><button class="btn" data-goto="polls">Polls</button></div>
+<div class="card"><h3>📊 Analytics</h3><p class="muted">Joins, leaves, cases, tickets, notices, KvK uploads.</p><button class="btn" data-goto="analytics">Analytics</button></div>
+<div class="card"><h3>⌨️ Commands</h3><p class="muted">Every slash command, searchable.</p><button class="btn" data-goto="commands">Commands</button></div>
+<div class="card"><h3>💾 Backup &amp; Audit</h3><p class="muted">Export/restore settings, who changed what.</p><button class="btn" data-goto="backup">Backup</button></div>
+</div></div>
+
+<div class="section" id="tab-botname"><div class="card"><h2>Bot name in this server</h2>
+<p class="muted" id="botNameCurrent">Loading…</p>
+<label>New bot name (1–32 characters, empty = reset)<input id="botNameInput" maxlength="32" placeholder="e.g. Augusta Warden"></label>
+<p class="muted small">This changes the bot's nickname in this server only, and the name shown in embed footers. Bot needs Change Nickname permission.</p>
+<div class="actions"><button class="btn gold" id="saveBotName">Rename bot</button></div></div>
+<div class="card" style="margin-top:16px"><h2>Bot avatar, status &amp; activity (global)</h2>
+<p class="muted" id="botProfileCurrent">Loading…</p><p class="muted small" id="botProfileWarn"></p>
+<img id="botAvatarPreview" class="avatar" alt="" style="width:72px;height:72px;border-radius:50%">
+<div class="form" style="margin-top:14px"><label>New bot avatar image<input type="file" id="botAvatarFile" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+<label>Status<select id="botStatus"><option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do not disturb</option><option value="invisible">Invisible</option></select></label>
+<label>Activity type<select id="botActivityType"><option value="3">Watching</option><option value="0">Playing</option><option value="2">Listening to</option><option value="5">Competing in</option></select></label>
+<label>Activity text<input id="botActivityName" maxlength="128" placeholder="Guildwarden · /help"></label></div>
+<p class="muted small">⚠️ Global: avatar/status/activity change in EVERY server. Owner only. Status applies within ~30 seconds.</p>
+<div class="actions"><button class="btn gold" id="saveBotProfile">Save global bot profile</button></div></div>
+<div class="card" style="margin-top:16px"><h2>Server icon, banner &amp; name</h2>
+<p class="muted">This server only. Banner needs the server Banner feature/boost level. Bot needs Manage Server.</p>
+<div class="form"><label>Server icon image<input type="file" id="serverIconFile" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+<label>Server banner image<input type="file" id="serverBannerFile" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+<label>New server name (optional)<input id="serverNameInput" maxlength="100"></label></div>
+<div class="actions"><button class="btn gold" id="saveServerProfile">Save server profile</button></div></div></div>
+
+<div class="section" id="tab-welcome"><div class="card"><h2>Welcome message</h2>
+<p class="muted">Variables: <code>{user}</code> <code>{username}</code> <code>{server}</code> <code>{count}</code> <code>{brand}</code>. Mention a channel like <code>&lt;#channel-id&gt;</code> — pick from the helper below to insert it.</p>
+<div class="form"><label>Style preset<select id="wPreset"><option value="community">Community</option><option value="kingdom">Kingdom</option></select></label>
+<label>Insert channel mention<select id="wMentionChannel"></select></label></div>
+<div class="actions"><button class="btn" id="applyPreset">Apply preset text</button><button class="btn" id="insertMention">Insert mention into message</button></div>
+<div class="form">
+<label>Welcome title<input id="wTitle" maxlength="256"></label>
+<label>Footer<input id="wFooter" maxlength="256"></label>
+<label>Welcome channel<select id="wChannel"></select></label>
+<label>Auto-role on join<select id="wAutoRole"></select></label>
+<label>Embed colour<input type="color" id="wColor"></label>
+<label>Banner image URL<input id="wBanner" placeholder="https://…"></label>
+</div><label style="margin-top:14px">Welcome message<textarea id="wText" maxlength="3000"></textarea></label>
+<div class="form" style="margin-top:14px"><label class="check"><input type="checkbox" id="wMention"> Mention new member</label>
+<label class="check"><input type="checkbox" id="wLinks"> Show welcome link sections + buttons</label>
+<label>Rules link channel<select id="wLinkRules"></select></label>
+<label>Introductions link channel<select id="wLinkIntro"></select></label>
+<label>Chat link channel<select id="wLinkChat"></select></label></div>
+<p class="muted small">Welcome is off when no welcome channel is selected. Banner: paste an HTTPS image URL above, or upload an image file below (PNG/JPG/GIF/WebP, max 5 MB).</p>
+<div class="form"><label>Upload banner image<input type="file" id="wBannerFile" accept="image/png,image/jpeg,image/gif,image/webp"></label></div>
+<div class="actions"><button class="btn" id="uploadBanner">Upload banner</button></div>
+<h3 style="margin-top:20px">Live preview</h3><div class="embed" id="wPreview"><div class="et" id="wpTitle"></div><div id="wpText"></div><img id="wpBanner" class="hidden" alt=""><div class="ef" id="wpFooter"></div></div>
+<div class="actions"><button class="btn gold" id="saveWelcome">Save welcome</button><button class="btn" id="testWelcome">Send test welcome</button></div><p class="muted small">Test welcome posts a clearly marked 🧪 TEST message with your saved settings to the welcome channel. Save first, then test.</p></div></div>
+
+<div class="section" id="tab-setup"><div class="card"><h2>Channels &amp; roles</h2><p class="muted">These power logs, tickets, announcements, notices and KvK setup.</p>
+<div class="form" id="setupForm"></div><div class="actions"><button class="btn gold" id="saveSetup">Save setup</button></div></div></div>
+
+<div class="section" id="tab-automod"><div class="card"><h2>Automod</h2><div class="form">
+<label class="check"><input type="checkbox" id="aSpam"> Anti-spam burst filter</label>
+<label class="check"><input type="checkbox" id="aInvites"> Block Discord invite links</label>
+<label class="check"><input type="checkbox" id="aEveryone"> Allow @everyone pings</label>
+<label>Spam limit (messages)<input type="number" id="aLimit" min="4" max="20"></label>
+<label>Spam window (seconds)<input type="number" id="aWindow" min="3" max="30"></label>
+<label>Default notice reminders (minutes, e.g. 30;5 or none)<input id="aReminders" maxlength="100"></label>
+<label>Notice late grace (minutes)<input type="number" id="aGrace" min="1" max="1440"></label>
+<label class="check"><input type="checkbox" id="aPaused"> Pause scheduled notices</label></div>
+<p class="muted small">Alert subscribers role is set in Channels &amp; Roles. @everyone pings also need Mention Everyone permission for you and the bot in that channel.</p>
+<div class="actions"><button class="btn gold" id="saveAutomod">Save automod</button></div></div></div>
+
+<div class="section" id="tab-selfroles"><div class="card"><h2>Self-role panel builder</h2>
+<p class="muted">You decide the embed and every click-to-get-role choice. Up to 25 buttons per panel; bot limit is 25 self-roles per server total. Turn on single-choice for kingdom/camp panels: picking one role removes the other panel roles. Staff/admin roles are blocked for safety.</p>
+<div class="form"><label>Panel title<input id="srTitle" value="Choose your roles" maxlength="256"></label>
+<label>Post in channel<select id="srChannel"></select></label><label>Embed colour<input type="color" id="srColor" value="#f2c14e"></label></div>
+<label style="margin-top:14px">Description<textarea id="srDesc">Click a button to get or remove that role.</textarea></label>
+<h3 style="margin:20px 0 10px">Role choices</h3><div id="srChoices"></div>
+<button class="btn" id="addChoice">+ Add role choice</button>
+<h3 style="margin-top:20px">Live preview</h3><div class="embed" id="srPreview"><div class="et" id="srpTitle"></div><div id="srpDesc"></div><div class="previewbtns" id="srpBtns"></div></div>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="srSingle"> Single-choice panel (picking one role removes the others in this panel)</label>
+<div class="actions"><button class="btn gold" id="publishSr">Publish to Discord</button></div>
+<h3 style="margin-top:24px">Published self-role panels</h3><p class="muted small">Edit a published panel in place — same Discord message, new title/buttons. Old panels published before tracking can be added with Track existing panel.</p>
+<div class="list" id="srPanels"></div>
+<div class="actions"><button class="btn" id="trackSrPanel">Track existing panel message</button></div>
+<h3 style="margin-top:24px">Saved self-roles in this server</h3><p class="muted small">Removing one makes its old buttons stop working immediately.</p>
+<div class="list" id="srCurrent"></div>
+<h3 style="margin-top:20px">Add one role without a panel</h3>
+<div class="form"><label>Role<select id="srAddRole"></select></label><label>Button label<input id="srAddLabel" maxlength="60"></label></div>
+<div class="actions"><button class="btn" id="srAddBtn">Add saved self-role</button></div></div></div>
+
+<div class="section" id="tab-announce"><div class="card"><h2>Write announcement</h2>
+<p class="muted">Write it here, preview it, send it now. Markdown works: <code>**bold**</code>, line breaks, channel mentions <code>&lt;#channel-id&gt;</code>.</p>
+<div class="form"><label>Channel<select id="anChannel"></select></label><label>Title<input id="anTitle" maxlength="150" placeholder="KvK starts tonight!"></label>
+<label>Colour<input type="color" id="anColor" value="#3c80f6"></label>
+<label>Ping<select id="anPing"><option value="none">No ping</option><option value="role">Alert subscribers role</option><option value="everyone">@everyone</option></select></label>
+<label>Insert channel mention<select id="anMentionChannel"></select></label></div>
+<div class="actions"><button class="btn" id="anInsertMention">Insert mention into message</button></div>
+<label style="margin-top:14px">Message<textarea id="anDesc" maxlength="3500" placeholder="Details for your camp…"></textarea></label>
+<h3 style="margin-top:20px">Live preview</h3><div class="embed" id="anPreview"><div class="et" id="anpTitle"></div><div id="anpDesc"></div><div class="ef" id="anpFooter"></div></div>
+<div class="actions"><button class="btn gold" id="sendAnnounce">Send announcement now</button></div>
+<h3 style="margin-top:24px">Announcement history</h3><p class="muted small">Announcements sent from this dashboard. Edit or delete the Discord message here. Editing does not re-ping.</p>
+<div class="list" id="announceHistory"></div></div></div>
+
+<div class="section" id="tab-notices"><div class="card"><h2>Scheduled notices</h2>
+<p class="muted" id="noticePausedNote"></p>
+<div class="form"><label>Title<input id="nTitle" maxlength="150" placeholder="Ruins open"></label>
+<label>Send at (UTC)<input type="datetime-local" id="nWhen"></label>
+<label>Channel<select id="nChannel"></select></label>
+<label>Ping<select id="nPing"><option value="none">No ping</option><option value="role">Alert subscribers role</option><option value="everyone">@everyone</option></select></label>
+<label>Reminders before (minutes, e.g. 60;15;5 or none)<input id="nReminders" maxlength="100"></label>
+<label>Repeat<select id="nRepeat"><option value="none">No repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+<label>Repeat times (1-52, including first)<input type="number" id="nRepeatCount" min="1" max="52" value="1"></label></div>
+<p class="muted small">Repeats are scheduled as separate notices below, so each one can be edited or cancelled alone. No duplicate sends.</p>
+<label style="margin-top:14px">Message<textarea id="nBody" maxlength="12000" placeholder="Your full written notice…"></textarea></label>
+<input type="hidden" id="nEditId"><input type="hidden" id="nEditRevision">
+<div class="actions"><button class="btn gold" id="saveNotice">Schedule notice</button>
+<button class="btn hidden" id="cancelEditNotice">Cancel editing</button>
+<button class="btn" id="togglePauseNotices">Pause / resume all notices</button></div>
+<h3 style="margin-top:24px" id="savedNotices">Scheduled notices — edit / cancel</h3><p class="muted small">Everything scheduled for this server is listed here with its UTC time, channel and message. Use Edit to change it or Cancel to remove it.</p>
+<label>Show<select id="nFilter"><option value="all">All scheduled + history</option><option value="queued">Queued only</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label>
+<div class="list" id="noticeList"></div>
+<h3 style="margin-top:24px">Bulk upload notices (CSV / JSON / TXT)</h3>
+<p class="muted small">Same format as <code>/notice upload</code>: CSV needs a <code>utc</code> column (YYYY-MM-DD HH:mm UTC) and may include title, body, destination, channel_id, ping, reminders. TXT = one UTC time per line. Max 1000 rows, 5 MB. Defaults below fill missing fields. Preview first — nothing queues if any row has an error.</p>
+<div class="form"><label>Upload file<input type="file" id="bulkFile" accept=".csv,.json,.txt"></label>
+<label>Default title<input id="bulkTitle" maxlength="150"></label>
+<label>Default channel<select id="bulkChannel"></select></label>
+<label>Default ping<select id="bulkPing"><option value="none">No ping</option><option value="role">Alert subscribers role</option><option value="everyone">@everyone</option></select></label>
+<label>Default reminders<input id="bulkReminders" maxlength="100" placeholder="30;5 or none"></label></div>
+<label style="margin-top:14px">Default message<textarea id="bulkBody" maxlength="12000"></textarea></label>
+<div class="actions"><button class="btn" id="bulkPreviewBtn">Preview upload</button><button class="btn gold" id="bulkQueueBtn">Queue all notices</button></div>
+<p class="muted small" id="bulkResult"></p></div></div>
+
+<div class="section" id="tab-events"><div class="card"><h2>Events</h2>
+<p class="muted">Schedule an event message for a date/time. Members RSVP with buttons when it posts.</p>
+<div class="form"><label>Title<input id="eTitle" maxlength="150" placeholder="KvK ruins fight"></label>
+<label>Starts at (UTC)<input type="datetime-local" id="eWhen"></label>
+<label>Channel<select id="eChannel"></select></label>
+<label>Ping<select id="ePing"><option value="none">No ping</option><option value="role">Alert subscribers role</option><option value="everyone">@everyone</option></select></label></div>
+<label style="margin-top:14px">Details<textarea id="eDetails" maxlength="4000"></textarea></label>
+<input type="hidden" id="eEditId"><div class="actions"><button class="btn gold" id="createEvent">Schedule event</button><button class="btn hidden" id="cancelEditEvent">Cancel editing</button></div>
+<h3 style="margin-top:24px">Scheduled events — edit / cancel</h3><p class="muted small">Upcoming events for this server, with UTC time and RSVP counts.</p><div class="list" id="eventList"></div></div>
+<div class="card" style="margin-top:16px"><h2>DKP calculator (2777 formula)</h2>
+<div class="form"><label>T5 deaths<input type="number" id="dkpT5d" min="0" value="0"></label>
+<label>T4 deaths<input type="number" id="dkpT4d" min="0" value="0"></label>
+<label>T5 kills<input type="number" id="dkpT5k" min="0" value="0"></label>
+<label>T4 kills<input type="number" id="dkpT4k" min="0" value="0"></label></div>
+<p class="muted">T5 deaths ×7 + T4 deaths ×5 + T5 kills ×5 + T4 kills ×3</p>
+<div class="stat" id="dkpResult">DKP: 0</div></div></div>
+
+<div class="section" id="tab-tickets"><div class="card"><h2>Support tickets</h2>
+<p class="muted">Save panel wording, then publish the panel here. Members click Open a ticket for a private channel.</p>
+<div class="form"><label>Panel title<input id="tTitle" maxlength="256"></label><label>Ticket panel channel<select id="tChannel"></select></label>
+<label>Ticket category<select id="tCategory"></select></label><label>Support role<select id="tSupport"></select></label></div>
+<label style="margin-top:14px">Panel text<textarea id="tText" maxlength="2000"></textarea></label>
+<div class="actions"><button class="btn gold" id="saveTickets">Save ticket settings</button>
+<button class="btn" id="publishTicketPanel">Publish ticket panel to Discord</button></div>
+<h3 style="margin-top:24px">Tickets in this server</h3><div class="list" id="ticketList"></div>
+<p class="muted small">Close / reopen / transcript / delete work here and in Discord. Delete needs a closed ticket. Staff = Manage Channels or the ticket support role; the opener can close and download their transcript.</p>
+<h3 style="margin-top:24px">Published ticket panels</h3><div class="list" id="ticketPanels"></div>
+<div class="actions"><button class="btn" id="trackTicketPanel">Track existing panel message</button></div></div></div>
+
+<div class="section" id="tab-moderation"><div class="card"><h2>Moderation actions</h2>
+<p class="muted">Same guards as the bot slash commands: your Discord permission for that action, role hierarchy (you and the bot must be above the member), no targeting yourself/owner/bot. Reason is required and saved as a case.</p>
+<div class="form"><label>Search member by name or ID<input id="modSearch" placeholder="Name or user ID"></label></div>
+<div class="actions"><button class="btn" id="modSearchBtn">Search member</button></div>
+<div class="list" id="modSearchResult"></div>
+<div class="form" style="margin-top:14px"><label>Member user ID<input id="modTarget" inputmode="numeric" placeholder="Discord user ID"></label>
+<label>Action<select id="modAction"><option value="warn">Warn</option><option value="removewarn">Remove warning (case #)</option><option value="timeout">Timeout</option><option value="untimeout">Remove timeout</option><option value="kick">Kick</option><option value="ban">Ban (messages kept)</option><option value="unban">Unban by ID</option><option value="clear">Clear messages in channel</option><option value="slowmode">Set slowmode</option><option value="lock">Lock channel (@everyone)</option><option value="unlock">Unlock channel</option></select></label>
+<label>Channel (clear/slowmode/lock/unlock)<select id="modChannel"></select></label>
+<label>Timeout minutes (1-40320)<input type="number" id="modMinutes" min="1" max="40320" value="60"></label>
+<label>Clear amount (1-100)<input type="number" id="modAmount" min="1" max="100" value="10"></label>
+<label>Slowmode seconds (0-21600, 0=off)<input type="number" id="modSeconds" min="0" max="21600" value="0"></label>
+<label>Warning case # (remove warning)<input type="number" id="modCase" min="1"></label></div>
+<p class="muted small" id="modTargetName"></p>
+<label style="margin-top:14px">Reason (required, saved in cases)<textarea id="modReason" maxlength="500" placeholder="Why is this action needed?"></textarea></label>
+<div class="actions"><button class="btn danger" id="modActionBtn">Run moderation action</button></div>
+<p class="muted small">Lock only denies @everyone; roles with explicit Send permission can still talk. Clear only deletes messages younger than 14 days (Discord limit).</p></div>
+<div class="card" style="margin-top:16px"><h2>Moderation history</h2>
+<div class="form"><label>Filter by member ID (optional)<input id="caseUser" inputmode="numeric" placeholder="Discord user ID"></label></div>
+<div class="actions"><button class="btn" id="loadCases">Load cases</button></div>
+<div class="list" id="caseList"></div>
+<h3 style="margin-top:24px">Locked channels</h3><div class="list" id="lockList"></div>
+<p class="muted small">Locked channels can be unlocked from the action form above.</p></div></div>
+
+<div class="section" id="tab-kvk"><div class="card" id="kvk"><h2>KvK Camp</h2>
+<h3>Governor ID lookup</h3>
+<div class="form"><label>Governor ID<input id="kvkGov" inputmode="numeric" placeholder="e.g. 123456789"></label>
+<label>KvK (optional)<select id="kvkLookupSelect"></select></label></div>
+<div class="actions"><button class="btn gold" id="kvkLookupBtn">Look up governor</button></div>
+<div class="list" id="kvkLookupResult"></div>
+<h3 style="margin-top:24px">Saved KvKs</h3><div class="list" id="kvkList"></div>
+<h3 style="margin-top:24px">Upload a KvK Excel sheet</h3>
+<p class="muted">Upload the .xlsx here (max 5 MB, same checks as <code>/kvk upload</code>). The file is read on your server and not kept. Use the same KvK name + stats channel to refresh an existing KvK.</p>
+<div class="form"><label>KvK name<input id="kvkUploadName" maxlength="80" placeholder="e.g. KvK C13428 Augusta"></label>
+<label>Stats channel<select id="kvkUploadChannel"></select></label>
+<label>Excel file (.xlsx)<input type="file" id="kvkFile" accept=".xlsx"></label>
+<label>Sheet name (only if workbook has several governor sheets)<input id="kvkUploadSheet" maxlength="100"></label></div>
+<div class="actions"><button class="btn gold" id="kvkUploadBtn">Upload KvK Excel</button></div>
+<p class="muted small" id="kvkUploadResult"></p>
+<p class="muted small">Discord way still works too:</p>
+<div class="grid">
+<div class="card step"><h3>1. Set bot-setup channel</h3><p class="muted">Staff-only channel, in Channels &amp; Roles tab or:</p><code>/setup channels bot_setup:#bot-setup</code></div>
+<div class="card step"><h3>2. Upload KvK sheet</h3><p class="muted">In bot-setup, attach your Excel file and choose the stats channel:</p><code>/kvk upload</code></div>
+<div class="card step"><h3>3. Members check stats</h3><p class="muted">In the linked stats channel:</p><code>/id governor_id</code></div>
+</div></div></div>
+</div></div>
+</section>
+
+
+<div class="section" id="tab-members"><div class="card"><h2>Members</h2>
+<p class="muted">Search by name or Discord user ID. Pick a member to fill the Moderation tab.</p>
+<div class="form"><label>Search members<input id="memberSearch" placeholder="Name or user ID"></label></div>
+<div class="actions"><button class="btn gold" id="memberSearchBtn">Search</button><button class="btn" id="memberListBtn">List members</button><button class="btn hidden" id="memberMoreBtn">Load more</button></div>
+<div class="list" id="memberList"></div></div>
+<div class="card" style="margin-top:16px"><h2>Create role</h2>
+<p class="muted">Safe permissions only. Staff/dangerous permissions (Administrator, Kick, Ban, Manage…) cannot be granted here — use Discord Server Settings if you really mean it. Needs Manage Roles for you and the bot.</p>
+<div class="form"><label>Role name<input id="roleName" maxlength="100" placeholder="e.g. Augusta Fighter"></label>
+<label>Colour<input type="color" id="roleColor" value="#f2c14e"></label>
+<label class="check"><input type="checkbox" id="roleHoist"> Show separately in member list</label>
+<label class="check"><input type="checkbox" id="roleMentionable"> Anyone can @mention this role</label></div>
+<h3 style="margin:16px 0 8px">Safe permissions</h3><div class="form" id="rolePerms"></div>
+<div class="actions"><button class="btn gold" id="createRoleBtn">Create role</button></div>
+<h3 style="margin-top:24px">Edit a role</h3>
+<div class="form"><label>Role<select id="editRoleSelect"></select></label>
+<label>New name<input id="editRoleName" maxlength="100"></label>
+<label>Colour<input type="color" id="editRoleColor" value="#99aab5"></label>
+<label class="check"><input type="checkbox" id="editRoleHoist"> Show separately</label>
+<label class="check"><input type="checkbox" id="editRoleMentionable"> Mentionable</label></div>
+<p class="muted small">Only roles below both your highest role and Guildwarden's role can be edited. Permissions are not changed here.</p>
+<div class="actions"><button class="btn" id="editRoleBtn">Save role changes</button></div></div>
+<div class="card" style="margin-top:16px"><h2>Create channel</h2>
+<p class="muted">Needs Manage Channels for you and the bot.</p>
+<div class="form"><label>Channel name<input id="chanName" maxlength="100" placeholder="e.g. kvk-planning"></label>
+<label>Type<select id="chanType"><option value="text">Text</option><option value="announcement">Announcement</option><option value="voice">Voice</option><option value="category">Category</option><option value="forum">Forum</option></select></label>
+<label>Category (optional)<select id="chanParent"></select></label>
+<label>Topic (optional)<input id="chanTopic" maxlength="1024"></label></div>
+<div class="actions"><button class="btn gold" id="createChannelBtn">Create channel</button></div></div></div>
+
+<div class="section" id="tab-polls"><div class="card"><h2>Polls</h2>
+<p class="muted">Create a vote like <code>/vote create</code>. Members click a choice in Discord and can change their vote until it closes.</p>
+<div class="form"><label>Poll title<input id="pollTitle" maxlength="150" placeholder="KvK fight time"></label>
+<label>Post in channel<select id="pollChannel"></select></label>
+<label>Duration (minutes, max 10080 = 7 days)<input type="number" id="pollMinutes" min="1" max="10080" value="1440"></label>
+<label>Only this role can vote (optional)<select id="pollRole"></select></label>
+<label class="check"><input type="checkbox" id="pollAnonymous"> Anonymous (hide voters)</label></div>
+<label style="margin-top:14px">Question<textarea id="pollQuestion" maxlength="500" placeholder="What time should we fight?"></textarea></label>
+<div class="form" style="margin-top:14px">
+<label>Choice 1<input class="pollOption" maxlength="80"></label><label>Choice 2<input class="pollOption" maxlength="80"></label>
+<label>Choice 3 (optional)<input class="pollOption" maxlength="80"></label><label>Choice 4 (optional)<input class="pollOption" maxlength="80"></label>
+<label>Choice 5 (optional)<input class="pollOption" maxlength="80"></label></div>
+<div class="actions"><button class="btn gold" id="createPollBtn">Create poll</button></div>
+<h3 style="margin-top:24px">Polls in this server</h3><div class="list" id="pollList"></div></div></div>
+
+<div class="section" id="tab-analytics"><div class="card"><h2>Analytics</h2>
+<p class="muted" id="analyticsNote">Real counts from the bot database. No made-up history.</p>
+<div class="form"><label>Range<select id="analyticsDays"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
+<div class="actions"><button class="btn gold" id="loadAnalyticsBtn">Load analytics</button></div>
+<div class="grid" id="analyticsTotals" style="margin-top:16px"></div>
+<div id="analyticsCharts"></div></div></div>
+
+<div class="section" id="tab-commands"><div class="card"><h2>Commands</h2>
+<p class="muted">Every Guildwarden slash command. Most setup can also be done in this dashboard.</p>
+<div class="form"><label>Search commands<input id="commandSearch" placeholder="e.g. kvk, ticket, lock"></label></div>
+<div class="list" id="commandList" style="margin-top:16px"></div></div></div>
+
+<div class="section" id="tab-backup"><div class="card"><h2>Backup &amp; restore settings</h2>
+<p class="muted">Download this server's dashboard settings + saved self-roles as JSON. Restore validates everything before saving. Tokens and KvK player data are never included.</p>
+<div class="actions"><button class="btn gold" id="exportBackupBtn">Download settings backup</button></div>
+<label style="margin-top:16px">Restore from backup file<input type="file" id="backupFile" accept=".json,application/json"></label>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="backupSelfRoles"> Also replace saved self-roles from the backup (safe roles only)</label>
+<div class="actions"><button class="btn danger" id="restoreBackupBtn">Restore backup</button></div>
+<p class="muted small" id="backupResult"></p></div>
+<div class="card" style="margin-top:16px"><h2>Dashboard audit log</h2>
+<p class="muted">Who changed what from this dashboard, newest first (UTC).</p>
+<div class="actions"><button class="btn" id="loadAuditBtn">Load audit log</button></div>
+<div class="list" id="auditList"></div></div></div>
+
+<section id="kvkPublic" style="padding-bottom:42px"><div class="card"><h2>KvK camp in Discord</h2>
+<p class="muted">Staff upload the KvK Excel sheet with <code>/kvk upload</code> in a staff-only bot-setup channel. Members check themselves anytime with <code>/id governor_id</code>. Login above to configure your server.</p></div></section>
+</main>
+<footer><div class="wrap">Guildwarden — moderation, community and KvK tools. Bot token never leaves the server.</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,guilds=[],guild=null,settings={},channels=[],roles=[];
+function toast(msg,type=''){const t=$('toast');t.textContent=msg;t.className='show '+type;setTimeout(()=>t.className='',4200)}
+async function api(path,opts={}){const r=await fetch(path,{credentials:'include',headers:{'Content-Type':'application/json'},...opts});
+let data={};try{data=await r.json()}catch(e){}
+if(!r.ok)throw new Error(data?.error?.message||('Request failed ('+r.status+')'));return data}
+const textChannels=()=>channels.filter(c=>[0,5].includes(c.type));
+const categories=()=>channels.filter(c=>c.type===4);
+function fillSelect(el,items,value,placeholder,prefix=''){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+items.map(i=>'<option value="'+esc(i.id)+'">'+esc(prefix+i.name)+'</option>').join('');el.value=value||''}
+function channelSelect(el,value){fillSelect(el,textChannels(),value,'— Not set —','#')}
+function roleSelect(el,value,assignableOnly=false){fillSelect(el,roles.filter(r=>r.id!==guild.id&&(!assignableOnly||r.selfAssignable)),value,'— Not set —','@')}
+const intToHex=n=>'#'+Number(n||0x3c80f6).toString(16).padStart(6,'0');
+const hexToInt=h=>parseInt(String(h).replace('#',''),16);
+const vars=s=>esc(String(s||'').replaceAll('{user}','@NewMember').replaceAll('{server}',guild?guild.name:'Your Server').replaceAll('{count}','1,234'))
+ .replace(/&lt;#(\d+)&gt;/g,(m,id)=>{const c=channels.find(x=>x.id===id);return '<span class="mention">#'+esc(c?c.name:'channel')+'</span>'})
+ .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/__([^_]+)__/g,'<u>$1</u>')
+ .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/~~([^~]+)~~/g,'<s>$1</s>')
+ .replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\r?\n/g,'<br>');
+
+async function init(){
+ try{me=await api('/auth/me')}catch(e){return}
+ $('loginTop').classList.add('hidden');$('hero').classList.add('hidden');$('features').classList.add('hidden');$('userBox').classList.remove('hidden');
+ $('userName').textContent=me.username;if(me.avatarUrl)$('userAvatar').src=me.avatarUrl;else $('userAvatar').classList.add('hidden');
+ $('picker').classList.remove('hidden');
+ try{guilds=(await api('/guilds')).guilds||[]}catch(e){$('pickerMsg').textContent=e.message;return}
+ if(!guilds.length){$('pickerMsg').innerHTML='No servers found. You need <b>Manage Server</b> permission and Guildwarden must already be in that server. Use <code>/invite</code> in Discord to add it.';return}
+ $('pickerMsg').textContent='Servers you can manage where Guildwarden is present:';
+ $('serverGrid').innerHTML=guilds.map((g,i)=>'<button class="btn server" data-i="'+i+'">'+(g.iconUrl?'<img src="'+esc(g.iconUrl)+'" alt="">':'<span class="initials">'+esc(g.name.slice(0,2).toUpperCase())+'</span>')+'<span><b>'+esc(g.name)+'</b><br><span class="muted small">'+(g.owner?'Owner':'Manage Server')+'</span></span></button>').join('');
+ document.querySelectorAll('#serverGrid .server').forEach(b=>b.onclick=()=>selectGuild(guilds[Number(b.dataset.i)]));
+ if(guilds.length===1)selectGuild(guilds[0]);
+}
+async function selectGuild(g){guild=g;$('dashboard').classList.remove('hidden');$('kvkPublic').classList.add('hidden');
+ $('dashName').textContent=g.name;$('dashMeta').textContent='Server ID '+g.id;
+ $('dashIcon').innerHTML=g.iconUrl?'<img class="avatar" src="'+esc(g.iconUrl)+'" alt="">':'<span class="initials">'+esc(g.name.slice(0,2).toUpperCase())+'</span>';
+ $('dashboard').scrollIntoView({behavior:'smooth'});
+ try{const [s,c,r]=await Promise.all([api('/guilds/'+g.id+'/settings'),api('/guilds/'+g.id+'/channels'),api('/guilds/'+g.id+'/roles')]);
+ settings=s.settings;channels=c.channels;roles=r.roles;populate();toast('Loaded '+g.name,'ok')}
+ catch(e){toast(e.message,'err')}}
+const SETUP_FIELDS=[
+ ['brand','Brand / server display name','text'],['logChannel','Log channel','channel'],['botSetupChannel','Bot-setup channel (KvK uploads)','channel'],
+ ['announcementChannel','Announcement channel','channel'],['timelineChannel','Timeline / notices channel','channel'],
+ ['ticketPanelChannel','Ticket panel channel','channel'],['selfRolePanelChannel','Self-role panel channel','channel'],
+ ['ticketCategory','Ticket category','category'],['supportRole','Support role','role'],['alertChannel','Alert channel','channel'],['alertRole','Alert role','role']];
+function populate(){
+ $('wTitle').value=settings.welcomeTitle||'';$('wText').value=settings.welcomeText||'';$('wFooter').value=settings.welcomeFooter||'';
+ $('wBanner').value=settings.welcomeBannerURL||'';$('wColor').value=intToHex(settings.welcomeColor);
+ $('wMention').checked=!!settings.welcomeMention;$('wLinks').checked=settings.welcomeShowLinks!==false;
+ channelSelect($('wChannel'),settings.welcomeChannel);roleSelect($('wAutoRole'),settings.autoRole);
+ $('setupForm').innerHTML=SETUP_FIELDS.map(([k,label,type])=>'<label>'+esc(label)+(type==='text'
+   ?'<input id="set_'+k+'" maxlength="80" value="'+esc(settings[k]||'')+'">':'<select id="set_'+k+'"></select>')+'</label>').join('');
+ SETUP_FIELDS.forEach(([k,,type])=>{if(type==='channel')channelSelect($('set_'+k),settings[k]);
+   if(type==='category')fillSelect($('set_'+k),categories(),settings[k],'— Not set —','📁 ');
+   if(type==='role')roleSelect($('set_'+k),settings[k])});
+ $('aSpam').checked=!!settings.antiSpam;$('aInvites').checked=!!settings.antiInvites;$('aEveryone').checked=!!settings.allowEveryone;
+ $('aLimit').value=settings.spamLimit??6;$('aWindow').value=settings.spamWindow??8;
+ channelSelect($('srChannel'),settings.selfRolePanelChannel);channelSelect($('anChannel'),settings.announcementChannel);
+ $('tTitle').value=settings.ticketPanelTitle||'';$('tText').value=settings.ticketPanelText||'';
+ channelSelect($('tChannel'),settings.ticketPanelChannel);
+ fillSelect($('tCategory'),categories(),settings.ticketCategory,'— Not set —','📁 ');roleSelect($('tSupport'),settings.supportRole);
+ $('wPreset').value=settings.welcomePreset||'community';
+ channelSelect($('wMentionChannel'),null);channelSelect($('anMentionChannel'),null);
+ channelSelect($('wLinkRules'),settings.welcomeLinks?.rules);channelSelect($('wLinkIntro'),settings.welcomeLinks?.introductions);
+ channelSelect($('wLinkChat'),settings.welcomeLinks?.chat);
+ $('aReminders').value=settings.noticeReminders??'30;5';$('aGrace').value=settings.noticeGrace??15;$('aPaused').checked=!!settings.noticePaused;
+ channelSelect($('nChannel'),settings.announcementChannel);channelSelect($('eChannel'),settings.timelineChannel);
+ $('nReminders').value=settings.noticeReminders??'30;5';
+ roleSelect($('srAddRole'),'',true);$('srAddRole').firstChild.textContent='— Choose role —';
+ if(!$('srChoices').children.length)addChoice();updateWelcome();updateSr();updateAnnounce();
+ loadOverview();loadSelfRoles();loadNotices();loadEvents();loadTickets();loadKvks();
+ loadBotProfile();loadPanels();loadAnnouncements();loadPolls();
+ channelSelect($('bulkChannel'),settings.announcementChannel);channelSelect($('kvkUploadChannel'),null);
+ channelSelect($('modChannel'),null);channelSelect($('pollChannel'),settings.announcementChannel);
+ roleSelect($('pollRole'),null);fillSelect($('chanParent'),categories(),null,'— No category —','📁 ');
+ fillSelect($('editRoleSelect'),roles.filter(r=>r.id!==guild.id&&!r.managed),null,'— Choose role —','@');
+ $('serverNameInput').value=guild.name||'';
+}
+async function save(patch,btn){btn.disabled=true;try{const r=await api('/guilds/'+guild.id+'/settings',{method:'PUT',body:JSON.stringify(patch)});
+ settings=r.settings;toast('Saved ✓','ok')}catch(e){toast(e.message,'err')}finally{btn.disabled=false}}
+const valOrNull=v=>v===''?null:v;
+$('saveWelcome').onclick=e=>save({welcomeTitle:$('wTitle').value,welcomeText:$('wText').value,welcomeFooter:$('wFooter').value,
+ welcomeBannerURL:valOrNull($('wBanner').value.trim()),welcomeColor:hexToInt($('wColor').value),
+ welcomeChannel:valOrNull($('wChannel').value),autoRole:valOrNull($('wAutoRole').value),
+ welcomeMention:$('wMention').checked,welcomeShowLinks:$('wLinks').checked,welcomePreset:$('wPreset').value,
+ welcomeLinks:Object.fromEntries([['rules',$('wLinkRules').value],['introductions',$('wLinkIntro').value],['chat',$('wLinkChat').value]].filter(([,v])=>v))},e.target);
+$('saveSetup').onclick=e=>{const patch={};SETUP_FIELDS.forEach(([k,,type])=>{patch[k]=type==='text'?valOrNull($('set_'+k).value.trim()):valOrNull($('set_'+k).value)});save(patch,e.target)};
+$('saveAutomod').onclick=e=>save({antiSpam:$('aSpam').checked,antiInvites:$('aInvites').checked,allowEveryone:$('aEveryone').checked,
+ spamLimit:Number($('aLimit').value),spamWindow:Number($('aWindow').value),
+ noticeReminders:$('aReminders').value.trim()||'none',noticeGrace:Number($('aGrace').value),noticePaused:$('aPaused').checked},e.target);
+$('saveTickets').onclick=e=>save({ticketPanelTitle:$('tTitle').value,ticketPanelText:$('tText').value,
+ ticketPanelChannel:valOrNull($('tChannel').value),ticketCategory:valOrNull($('tCategory').value),supportRole:valOrNull($('tSupport').value)},e.target);
+
+function updateWelcome(){$('wpTitle').innerHTML=vars($('wTitle').value);$('wpText').innerHTML=vars($('wText').value);
+ $('wpFooter').innerHTML=vars($('wFooter').value);$('wPreview').style.borderLeftColor=$('wColor').value;
+ const b=$('wBanner').value.trim();$('wpBanner').classList.toggle('hidden',!/^https?:\/\//.test(b));if(/^https?:\/\//.test(b))$('wpBanner').src=b}
+['wTitle','wText','wFooter','wColor','wBanner'].forEach(id=>$(id).addEventListener('input',updateWelcome));
+
+function addChoice(){if($('srChoices').children.length>=25)return toast('Max 25 choices per panel','err');
+ const row=document.createElement('div');row.className='choice';
+ row.innerHTML='<input class="cLabel" maxlength="80" placeholder="Button label e.g. Camp A"><input class="cEmoji" maxlength="16" placeholder="Emoji 🏕️">'
+ +'<select class="cStyle"><option value="primary">Blue</option><option value="secondary">Grey</option><option value="success">Green</option><option value="danger">Red</option></select>'
+ +'<select class="cRole"></select><button class="btn cRemove" type="button">✕</button>';
+ $('srChoices').appendChild(row);roleSelect(row.querySelector('.cRole'),'',true);
+ row.querySelector('.cRole').firstChild.textContent='— Choose role —';
+ row.querySelector('.cRemove').onclick=()=>{row.remove();updateSr()};
+ row.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',updateSr));updateSr()}
+$('addChoice').onclick=addChoice;
+function updateSr(){$('srpTitle').textContent=$('srTitle').value;$('srpDesc').innerHTML=vars($('srDesc').value);
+ $('srPreview').style.borderLeftColor=$('srColor').value;
+ $('srpBtns').innerHTML=[...$('srChoices').children].map(row=>'<button class="pbtn '+row.querySelector('.cStyle').value+'b">'
+ +esc((row.querySelector('.cEmoji').value?row.querySelector('.cEmoji').value+' ':'')+(row.querySelector('.cLabel').value||'Role'))+'</button>').join('')}
+['srTitle','srDesc','srColor'].forEach(id=>$(id).addEventListener('input',updateSr));
+$('publishSr').onclick=async e=>{const choices=[...$('srChoices').children].map(row=>({label:row.querySelector('.cLabel').value.trim(),
+ emoji:row.querySelector('.cEmoji').value.trim()||undefined,style:row.querySelector('.cStyle').value,roleId:row.querySelector('.cRole').value}));
+ if(!$('srChannel').value)return toast('Choose a channel for the panel','err');
+ if(choices.some(c=>!c.label||!c.roleId))return toast('Every choice needs a label and a role','err');
+ e.target.disabled=true;try{
+ if(editingPanelId){await api('/guilds/'+guild.id+'/panels/'+editingPanelId,{method:'PUT',body:JSON.stringify({
+  title:$('srTitle').value,description:$('srDesc').value,color:$('srColor').value,singleChoice:$('srSingle').checked,choices})});
+  toast('Panel edited in Discord ✓','ok');editingPanelId='';$('publishSr').textContent='Publish to Discord'}
+ else{await api('/guilds/'+guild.id+'/selfroles/publish',{method:'POST',body:JSON.stringify({
+  channelId:$('srChannel').value,title:$('srTitle').value,description:$('srDesc').value,color:$('srColor').value,singleChoice:$('srSingle').checked,choices})});
+  toast('Self-role panel published to Discord ✓','ok')}
+ loadSelfRoles();loadPanels();loadOverview()}catch(err){toast(err.message,'err')}finally{e.target.disabled=false}};
+$('sendAnnounce').onclick=async e=>{if(!$('anChannel').value)return toast('Choose a channel','err');
+ e.target.disabled=true;try{await api('/guilds/'+guild.id+'/announce',{method:'POST',body:JSON.stringify({
+ channelId:$('anChannel').value,title:$('anTitle').value,description:$('anDesc').value,color:$('anColor').value,ping:$('anPing').value})});
+ toast('Announcement sent ✓','ok');loadAnnouncements()}catch(err){toast(err.message,'err')}finally{e.target.disabled=false}};
+
+
+// ----- dashboard expansion -----
+const chanName=id=>{const c=channels.find(x=>x.id===id);return c?'#'+c.name:(id||'—')};
+const roleName=id=>{const r=roles.find(x=>x.id===id);return r?'@'+r.name:(id||'—')};
+const fmtTime=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ')+' UTC';
+const toLocalInput=ms=>new Date(ms).toISOString().slice(0,16);const parseUTCInput=v=>new Date(v.length===16?v+':00Z':v+'Z').getTime();
+async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){toast(e.message,'err')}finally{btn.disabled=false}}
+
+async function loadOverview(){try{const o=await api('/guilds/'+guild.id+'/overview');
+ $('ovBot').innerHTML='Bot: <b>'+esc(o.botNickname||o.botUsername)+'</b>'+(o.botNickname?' (username '+esc(o.botUsername)+')':'')+' · Brand: <b>'+esc(o.brand||'Guildwarden')+'</b>';
+ $('botNameCurrent').innerHTML='Current bot nickname: <b>'+esc(o.botNickname||'(none — shows as '+o.botUsername+')')+'</b>';
+ $('botNameInput').value=o.botNickname||o.brand||'';
+ const labels={selfRoles:'Self-roles',noticesQueued:'Queued notices',events:'Upcoming events',kvks:'KvKs',cases:'Cases',openTickets:'Open tickets',locks:'Locked channels'};
+ $('ovStats').innerHTML=Object.entries(o.counts).map(([k,v])=>'<div class="card"><div class="stat">'+v+'</div><div class="muted">'+labels[k]+'</div></div>').join('');
+}catch(e){$('ovBot').textContent=e.message}}
+$('saveBotName').onclick=e=>busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/bot-name',{method:'POST',body:JSON.stringify({name:$('botNameInput').value.trim()})});
+ settings.brand=r.brand;toast(r.botNickname?'Bot renamed to '+r.botNickname+' ✓':'Bot name reset ✓','ok');loadOverview()});
+$('inviteBtn').onclick=e=>busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/invite-url');
+ try{await navigator.clipboard.writeText(r.url);toast('Invite link copied ✓','ok')}catch(_){prompt('Copy the invite link:',r.url)}});
+$('resetBtn').onclick=e=>{const f=$('resetFeature').value;if(!f)return toast('Choose a feature first','err');
+ if(!confirm('Turn off '+f+' in this server? Its settings go back to defaults.'))return;
+ busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/reset',{method:'POST',body:JSON.stringify({feature:f})});
+ settings=r.settings;populate();toast('Reset '+f+' ✓','ok')})};
+
+const PRESETS={community:{welcomeTitle:'👋 Welcome to {server}!',welcomeColor:'#3c80f6',welcomeFooter:'{server} • Glad you’re part of the community',
+ welcomeText:'Hey {user}, we’re so happy you’re here! 💙\n\nThis is a place to meet good people, share what you love, and feel at home.\n\nTake a look around, introduce yourself when you’re ready, and make yourself comfortable. ✨'},
+ kingdom:{welcomeTitle:'👑 Welcome to {server}!',welcomeColor:'#d6ad55',welcomeFooter:'{server} • Together we rise',
+ welcomeText:'Hey {user}, welcome to the family! 💛\n\nEvery great kingdom is built by the people who stand together. Whether you’re a seasoned fighter, a growing governor, or a friend joining the journey, we’re happy to have you beside us. ⚔️\n\n**One kingdom. One team. Stronger together.**'}};
+$('applyPreset').onclick=()=>{const pr=PRESETS[$('wPreset').value];if(!pr)return;
+ $('wTitle').value=pr.welcomeTitle;$('wText').value=pr.welcomeText;$('wFooter').value=pr.welcomeFooter;$('wColor').value=pr.welcomeColor;
+ updateWelcome();toast('Preset filled in — press Save welcome to apply','ok')};
+function insertMention(textareaId,selectId){const id=$(selectId).value;if(!id)return toast('Choose a channel first','err');
+ const t=$(textareaId);t.value+=(t.value&&!t.value.endsWith(' ')?' ':'')+'<#'+id+'> ';t.dispatchEvent(new Event('input'));t.focus()}
+$('insertMention').onclick=()=>insertMention('wText','wMentionChannel');
+$('anInsertMention').onclick=()=>insertMention('anDesc','anMentionChannel');
+
+function updateAnnounce(){$('anpTitle').innerHTML=vars($('anTitle').value||'Announcement');
+ $('anpDesc').innerHTML=vars($('anDesc').value);$('anPreview').style.borderLeftColor=$('anColor').value;
+ $('anpFooter').textContent=(settings.brand||'Guildwarden')+($('anPing').value==='everyone'?' · pings @everyone':$('anPing').value==='role'?' · pings alert role':'')}
+['anTitle','anDesc','anColor','anPing'].forEach(id=>$(id).addEventListener('input',updateAnnounce));
+
+async function loadSelfRoles(){try{const r=await api('/guilds/'+guild.id+'/selfroles');
+ $('srCurrent').innerHTML=r.selfRoles.length?r.selfRoles.map(x=>'<div class="item"><div class="row"><b>'+esc(x.label)+'</b><span class="muted">'+esc(roleName(x.roleId))+'</span><button class="btn small danger" data-srdel="'+x.roleId+'">Remove</button></div></div>').join('')
+ :'<p class="muted">No saved self-roles yet.</p>';
+ document.querySelectorAll('[data-srdel]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   await api('/guilds/'+guild.id+'/selfroles/'+b.dataset.srdel,{method:'DELETE',body:'{}'});
+   toast('Self-role removed ✓','ok');loadSelfRoles();loadOverview()}));
+}catch(e){$('srCurrent').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('srAddBtn').onclick=e=>{if(!$('srAddRole').value||!$('srAddLabel').value.trim())return toast('Choose a role and label','err');
+ busy(e.target,async()=>{await api('/guilds/'+guild.id+'/selfroles',{method:'POST',body:JSON.stringify({roleId:$('srAddRole').value,label:$('srAddLabel').value.trim()})});
+ toast('Self-role saved ✓ Publish a panel to show its button.','ok');loadSelfRoles();loadOverview()})};
+
+let noticesCache=[];
+async function loadNotices(){try{const r=await api('/guilds/'+guild.id+'/notices?status='+$('nFilter').value);
+ noticesCache=r.notices;
+ $('noticePausedNote').innerHTML=r.paused?'<b style="color:var(--gold)">⏸ Notices are PAUSED in this server.</b>':'Notices are active. Reminders post before the main message.';
+ $('noticeList').innerHTML=r.notices.length?r.notices.map(n=>'<div class="item"><div class="row"><b>'+esc(n.title)+'</b><span class="pill">'+esc(n.state)+'</span></div>'
+  +'<div class="muted small">'+esc(fmtTime(n.start))+' · '+esc(chanName(n.channel))+' · ping '+esc(n.ping)+' · reminders '+(n.offsets.length?n.offsets.join(';'):'none')+' · ID '+esc(n.id)+'</div>'
+  +'<div class="muted small">'+esc(n.body.slice(0,180))+(n.body.length>180?'…':'')+'</div>'
+  +'<div class="actions">'+(n.state==='pending'?'<button class="btn small" data-nedit="'+n.id+'">Edit</button><button class="btn small danger" data-ncancel="'+n.id+'">Cancel</button>':'')
+  +'<button class="btn small" data-nclone="'+n.id+'">Clone</button></div>'
+  +'</div>').join(''):'<p class="muted">Nothing scheduled in this server yet. Schedule one above and it will appear here for edit/cancel.</p>';
+ document.querySelectorAll('[data-ncancel]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   await api('/guilds/'+guild.id+'/notices/'+b.dataset.ncancel,{method:'DELETE',body:'{}'});
+   toast('Notice cancelled ✓','ok');loadNotices();loadOverview()}));
+ document.querySelectorAll('[data-nclone]').forEach(b=>b.onclick=()=>{const when=prompt('Clone to what UTC time? Format YYYY-MM-DD HH:mm');
+   if(!when)return;const start=Date.parse(when.replace(' ','T')+':00Z');if(!Number.isFinite(start))return toast('Use YYYY-MM-DD HH:mm UTC','err');
+   busy(b,async()=>{await api('/guilds/'+guild.id+'/notices/'+b.dataset.nclone+'/clone',{method:'POST',body:JSON.stringify({start})});
+   toast('Notice cloned ✓','ok');loadNotices();loadOverview()})});
+ document.querySelectorAll('[data-nedit]').forEach(b=>b.onclick=()=>{const n=noticesCache.find(x=>x.id===b.dataset.nedit);if(!n)return;
+   $('nTitle').value=n.title;$('nBody').value=n.body;$('nWhen').value=toLocalInput(n.start);
+   channelSelect($('nChannel'),n.channel);$('nPing').value=n.ping;$('nReminders').value=n.offsets.length?n.offsets.join(';'):'none';
+   $('nEditId').value=n.id;$('nEditRevision').value=n.revision;$('saveNotice').textContent='Save notice changes';
+   $('cancelEditNotice').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})});
+}catch(e){$('noticeList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('nFilter').onchange=loadNotices;
+$('cancelEditNotice').onclick=()=>{$('nEditId').value='';$('saveNotice').textContent='Schedule notice';$('cancelEditNotice').classList.add('hidden')};
+$('saveNotice').onclick=e=>{const when=$('nWhen').value;if(!when)return toast('Pick a date and time','err');
+ const payload={title:$('nTitle').value,body:$('nBody').value,start:parseUTCInput(when),
+  channelId:$('nChannel').value||undefined,ping:$('nPing').value,reminders:$('nReminders').value.trim()||'none',
+  repeat:$('nEditId').value?undefined:{freq:$('nRepeat').value,occurrences:Number($('nRepeatCount').value)||1}};
+ busy(e.target,async()=>{if($('nEditId').value){await api('/guilds/'+guild.id+'/notices/'+$('nEditId').value,
+   {method:'PUT',body:JSON.stringify({...payload,revision:Number($('nEditRevision').value)})});toast('Notice updated ✓','ok');$('cancelEditNotice').click()}
+  else{await api('/guilds/'+guild.id+'/notices',{method:'POST',body:JSON.stringify(payload)});toast('Notice scheduled ✓','ok')}
+  loadNotices();loadOverview()})};
+$('togglePauseNotices').onclick=e=>busy(e.target,async()=>{
+ const r=await api('/guilds/'+guild.id+'/settings',{method:'PUT',body:JSON.stringify({noticePaused:!settings.noticePaused})});
+ settings=r.settings;$('aPaused').checked=!!settings.noticePaused;
+ toast(settings.noticePaused?'Notices paused ⏸':'Notices resumed ▶','ok');loadNotices()});
+
+let eventsCache=[];async function loadEvents(){try{const r=await api('/guilds/'+guild.id+'/events');eventsCache=r.events;
+ $('eventList').innerHTML=r.events.length?r.events.map(ev=>'<div class="item"><div class="row"><b>'+esc(ev.title)+'</b><span class="pill">'+esc(fmtTime(ev.start))+'</span></div>'
+  +'<div class="muted small">'+esc(chanName(ev.channel))+' · ping '+esc(ev.ping)+' · ✅ '+ev.going+' going · ❌ '+ev.declined+' can’t · ID '+esc(ev.id)+'</div>'
+  +'<div class="muted small">'+esc(ev.details.slice(0,180))+'</div>'
+  +'<div class="actions"><button class="btn small" data-eedit="'+ev.id+'">Edit</button><button class="btn small" data-eclone="'+ev.id+'">Clone</button><button class="btn small" data-roster="'+ev.id+'">RSVP list</button><button class="btn small danger" data-ecancel="'+ev.id+'">Cancel event</button></div>'
+  +'<div class="muted small" id="roster-'+ev.id+'"></div></div>').join(''):'<p class="muted">No upcoming events.</p>';
+ document.querySelectorAll('[data-ecancel]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   await api('/guilds/'+guild.id+'/events/'+b.dataset.ecancel+'/cancel',{method:'POST',body:'{}'});
+   toast('Event cancelled ✓','ok');loadEvents();loadOverview()}));
+ document.querySelectorAll('[data-eedit]').forEach(b=>b.onclick=()=>{const ev=eventsCache.find(x=>x.id===b.dataset.eedit);if(!ev)return;
+   $('eTitle').value=ev.title;$('eDetails').value=ev.details;$('eWhen').value=toLocalInput(ev.start);
+   channelSelect($('eChannel'),ev.channel);$('ePing').value=ev.ping;$('eEditId').value=ev.id;
+   $('createEvent').textContent='Save event changes';$('cancelEditEvent').classList.remove('hidden');
+   $('tab-events').scrollIntoView({behavior:'smooth'})});
+ document.querySelectorAll('[data-eclone]').forEach(b=>b.onclick=()=>{const when=prompt('Clone event to what UTC time? Format YYYY-MM-DD HH:mm');
+   if(!when)return;const start=Date.parse(when.replace(' ','T')+':00Z');if(!Number.isFinite(start))return toast('Use YYYY-MM-DD HH:mm UTC','err');
+   busy(b,async()=>{await api('/guilds/'+guild.id+'/events/'+b.dataset.eclone+'/clone',{method:'POST',body:JSON.stringify({start})});
+   toast('Event cloned ✓ (RSVPs not copied)','ok');loadEvents();loadOverview()})});
+ document.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   const r2=await api('/guilds/'+guild.id+'/events/'+b.dataset.roster+'/roster');
+   $('roster-'+b.dataset.roster).innerHTML=r2.roster.length?r2.roster.map(x=>esc(x.choice)+': &lt;@'+esc(x.user)+'&gt;').join('<br>'):'No RSVPs yet.'}));
+}catch(e){$('eventList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('cancelEditEvent').onclick=()=>{$('eEditId').value='';$('createEvent').textContent='Schedule event';$('cancelEditEvent').classList.add('hidden')};
+$('createEvent').onclick=e=>{const when=$('eWhen').value;if(!when)return toast('Pick a date and time','err');
+ busy(e.target,async()=>{await api('/guilds/'+guild.id+'/events',{method:'POST',body:JSON.stringify({
+  title:$('eTitle').value,details:$('eDetails').value,start:parseUTCInput(when),
+  channelId:$('eChannel').value||undefined,ping:$('ePing').value})});
+  if($('eEditId').value){await api('/guilds/'+guild.id+'/events/'+$('eEditId').value+'/cancel',{method:'POST',body:'{}'});$('cancelEditEvent').click();toast('Event updated ✓ (old one cancelled)','ok')}
+  else toast('Event scheduled ✓','ok');
+  loadEvents();loadOverview()})};
+function updateDkp(){const v=id=>Math.max(0,Number($(id).value)||0);
+ $('dkpResult').textContent='DKP: '+(v('dkpT5d')*7+v('dkpT4d')*5+v('dkpT5k')*5+v('dkpT4k')*3).toLocaleString('en-US')}
+['dkpT5d','dkpT4d','dkpT5k','dkpT4k'].forEach(id=>$(id).addEventListener('input',updateDkp));
+
+async function loadTickets(){try{const r=await api('/guilds/'+guild.id+'/tickets');
+ $('ticketList').innerHTML=r.tickets.length?r.tickets.map(t=>'<div class="item"><div class="row"><b>'+esc(chanName(t.channel))+'</b><span class="pill">'+esc(t.status)+'</span></div>'
+  +'<div class="muted small">Opener &lt;@'+esc(t.opener)+'&gt; · '+esc(fmtTime(t.created))+'</div>'
+  +(t.status!=='deleted'?'<div class="actions">'
+   +(t.status==='open'?'<button class="btn small" data-tact="close" data-tchan="'+t.channel+'">Close</button>':'')
+   +(t.status==='closed'?'<button class="btn small" data-tact="reopen" data-tchan="'+t.channel+'">Reopen</button><button class="btn small danger" data-tact="delete" data-tchan="'+t.channel+'">Delete</button>':'')
+   +'<button class="btn small" data-ttranscript="'+t.channel+'">Transcript</button></div>'
+   +'<pre class="muted small hidden" id="transcript-'+t.channel+'" style="white-space:pre-wrap;max-height:300px;overflow:auto"></pre>':'')
+  +'</div>').join('')
+ :'<p class="muted">No tickets yet.</p>';
+ document.querySelectorAll('[data-tact]').forEach(b=>b.onclick=()=>{const action=b.dataset.tact;
+  if(!confirm(action[0].toUpperCase()+action.slice(1)+' this ticket?'))return;
+  busy(b,async()=>{await api('/guilds/'+guild.id+'/tickets/'+b.dataset.tchan+'/action',{method:'POST',body:JSON.stringify({action,confirm:true})});
+  toast('Ticket '+action+' done ✓','ok');loadTickets();loadOverview()})});
+ document.querySelectorAll('[data-ttranscript]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+  const r2=await api('/guilds/'+guild.id+'/tickets/'+b.dataset.ttranscript+'/transcript');
+  const pre=$('transcript-'+b.dataset.ttranscript);pre.textContent=r2.text;pre.classList.remove('hidden');
+  const blob=new Blob([r2.text],{type:'text/plain'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=r2.filename;a.click();URL.revokeObjectURL(a.href);
+  toast('Transcript downloaded ('+r2.messages+' messages) ✓','ok')}));
+}catch(e){$('ticketList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('publishTicketPanel').onclick=e=>busy(e.target,async()=>{
+ if(editingPanelId){await api('/guilds/'+guild.id+'/panels/'+editingPanelId,{method:'PUT',body:JSON.stringify({
+   title:$('tTitle').value,description:$('tText').value})});
+  toast('Ticket panel edited in Discord ✓','ok');editingPanelId='';$('publishTicketPanel').textContent='Publish ticket panel to Discord'}
+ else{await api('/guilds/'+guild.id+'/tickets/panel',{method:'POST',body:JSON.stringify({channelId:$('tChannel').value||undefined})});
+  toast('Ticket panel published ✓','ok')}
+ loadPanels()});
+
+async function loadCases(){try{const q=$('caseUser').value.trim();
+ const [c,l]=await Promise.all([api('/guilds/'+guild.id+'/cases'+(q?'?user='+encodeURIComponent(q):'')),api('/guilds/'+guild.id+'/locks')]);
+ $('caseList').innerHTML=c.cases.length?c.cases.map(x=>'<div class="item"><div class="row"><b>Case #'+x.number+' · '+esc(x.action)+'</b><span class="pill">'+esc(fmtTime(x.created))+'</span></div>'
+  +'<div class="muted small">Member &lt;@'+esc(x.target)+'&gt; · Staff &lt;@'+esc(x.actor)+'&gt;'+(x.revoked?' · revoked':'')+'</div>'
+  +'<div class="muted small">'+esc(x.reason)+'</div></div>').join(''):'<p class="muted">No cases found.</p>';
+ $('lockList').innerHTML=l.locks.length?l.locks.map(x=>'<div class="item">🔒 '+esc(chanName(x.channelId))+'</div>').join(''):'<p class="muted">No locked channels.</p>';
+}catch(e){toast(e.message,'err')}}
+$('loadCases').onclick=e=>busy(e.target,loadCases);
+
+let kvksCache=[];
+async function loadKvks(){try{const r=await api('/guilds/'+guild.id+'/kvks');kvksCache=r.kvks;
+ $('kvkLookupSelect').innerHTML='<option value="">— All KvKs —</option>'+r.kvks.map(k=>'<option value="'+k.id+'">'+esc(k.name)+'</option>').join('');
+ $('kvkList').innerHTML=r.kvks.length?r.kvks.map(k=>'<div class="item"><div class="row"><b>'+esc(k.name)+'</b>'
+  +(k.archived?'<span class="pill">archived</span>':'<span class="pill">active</span>')+'</div>'
+  +'<div class="muted small">Stats channel '+esc(chanName(k.channel))+' · '+k.row_count.toLocaleString('en-US')+' governors · revision '+k.revision+' · updated '+esc(fmtTime(k.updated))+'</div>'
+  +'<div class="actions"><button class="btn small" data-krename="'+k.id+'">Rename</button>'
+  +'<button class="btn small" data-kmove="'+k.id+'">Move channel</button>'
+  +'<button class="btn small" data-karchive="'+k.id+'" data-archived="'+k.archived+'">'+(k.archived?'Unarchive':'Archive')+'</button>'
+  +'<button class="btn small" data-khistory="'+k.id+'">Upload history</button>'
+  +'<button class="btn small danger" data-kremove="'+k.id+'">Remove</button></div>'
+  +'<div class="muted small" id="khist-'+k.id+'"></div></div>').join('')
+ :'<p class="muted">No KvKs saved yet. Upload the first sheet in Discord with /kvk upload.</p>';
+ document.querySelectorAll('[data-krename]').forEach(b=>b.onclick=()=>{const k=kvksCache.find(x=>x.id===b.dataset.krename);
+   const name=prompt('New KvK name:',k.name);if(!name)return;
+   busy(b,async()=>{await api('/guilds/'+guild.id+'/kvks/'+k.id+'/rename',{method:'POST',body:JSON.stringify({name})});
+   toast('KvK renamed ✓','ok');loadKvks()})});
+ document.querySelectorAll('[data-kmove]').forEach(b=>b.onclick=()=>{const k=kvksCache.find(x=>x.id===b.dataset.kmove);
+   const list=textChannels().map((c,i)=>(i+1)+'. #'+c.name).join('\n');
+   const pick=prompt('Type the number of the new stats channel:\n'+list);const c=textChannels()[Number(pick)-1];if(!c)return;
+   busy(b,async()=>{await api('/guilds/'+guild.id+'/kvks/'+k.id+'/move',{method:'POST',body:JSON.stringify({channelId:c.id})});
+   toast('KvK moved to #'+c.name+' ✓','ok');loadKvks()})});
+ document.querySelectorAll('[data-karchive]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   await api('/guilds/'+guild.id+'/kvks/'+b.dataset.karchive+'/archive',{method:'POST',body:JSON.stringify({archived:b.dataset.archived!=='true'})});
+   toast('KvK updated ✓','ok');loadKvks()}));
+ document.querySelectorAll('[data-khistory]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+   const r2=await api('/guilds/'+guild.id+'/kvks/'+b.dataset.khistory+'/history');
+   $('khist-'+b.dataset.khistory).innerHTML=r2.history.length?r2.history.map(h=>'Rev '+h.revision+' · '+esc(h.filename)+' · '+h.row_count+' rows · '+esc(fmtTime(h.created))).join('<br>'):'No upload history.'}));
+ document.querySelectorAll('[data-kremove]').forEach(b=>b.onclick=()=>{const k=kvksCache.find(x=>x.id===b.dataset.kremove);
+   if(!confirm('Permanently remove KvK "'+k.name+'" and all its saved stats?'))return;
+   busy(b,async()=>{await api('/guilds/'+guild.id+'/kvks/'+k.id,{method:'DELETE',body:JSON.stringify({confirm:true})});
+   toast('KvK removed ✓','ok');loadKvks();loadOverview()})});
+}catch(e){$('kvkList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('kvkLookupBtn').onclick=e=>{const gov=$('kvkGov').value.trim();if(!gov)return toast('Enter a Governor ID','err');
+ busy(e.target,async()=>{const sel=$('kvkLookupSelect').value;
+  const r=await api('/guilds/'+guild.id+'/kvk-lookup?governor='+encodeURIComponent(gov)+(sel?'&kvk='+sel:''));
+  $('kvkLookupResult').innerHTML=r.results.length?r.results.map(x=>'<div class="item"><div class="row"><b>'+esc(x.kvkName)+'</b></div>'
+   +x.fields.map(f=>'<div class="muted small"><b>'+esc(f.label)+':</b> '+esc(f.value)+'</div>').join('')+'</div>').join('')
+   :'<p class="muted">No governor with that ID in the saved KvK sheets.</p>'})};
+
+function gotoTab(name){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+ document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{gotoTab(t.dataset.tab);
+ if(t.dataset.tab==='moderation')loadCases();if(t.dataset.tab==='analytics')loadAnalytics().catch(e=>toast(e.message,'err'));
+ if(t.dataset.tab==='backup')loadAudit().catch(()=>{});if(t.dataset.tab==='polls')loadPolls()});
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
+$('refreshBtn').onclick=()=>guild&&selectGuild(guild);
+$('logoutBtn').onclick=async()=>{try{await api('/auth/logout',{method:'POST',body:'{}'})}catch(e){}location.reload()};
+
+// ----- v2 dashboard: everything -----
+function fileToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();
+ r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(new Error('Could not read that file'));r.readAsDataURL(file)})}
+async function uploadPayload(input){const f=input.files&&input.files[0];if(!f)throw new Error('Choose a file first');
+ return {filename:f.name,dataBase64:await fileToBase64(f)}}
+
+// Bot + server profile
+async function loadBotProfile(){try{const r=await api('/guilds/'+guild.id+'/bot-profile');
+ $('botProfileCurrent').innerHTML='Bot: <b>'+esc(r.username)+'</b>'+(r.presence?' · status <b>'+esc(r.presence.status)+'</b> · activity <b>'+esc(r.presence.activityName)+'</b>':'');
+ if(r.avatarUrl)$('botAvatarPreview').src=r.avatarUrl;
+ if(r.presence){$('botStatus').value=r.presence.status;$('botActivityType').value=String(r.presence.activityType);$('botActivityName').value=r.presence.activityName}
+ $('botProfileWarn').textContent=r.owner?'You are the server owner, so you can change the global bot profile here. It affects EVERY server the bot is in.':'Only the server owner can change the global bot avatar/status here, because it affects every server.';
+}catch(e){$('botProfileCurrent').textContent=e.message}}
+$('saveBotProfile').onclick=e=>{if(!confirm('This changes Guildwarden avatar/status in ALL servers. Continue?'))return;
+ busy(e.target,async()=>{const payload={confirm:true,status:$('botStatus').value,activityType:Number($('botActivityType').value),activityName:$('botActivityName').value};
+ const f=$('botAvatarFile').files[0];if(f){payload.filename=f.name;payload.avatarBase64=await fileToBase64(f)}
+ const r=await api('/guilds/'+guild.id+'/bot-profile',{method:'POST',body:JSON.stringify(payload)});
+ toast('Bot profile saved ✓ '+r.note,'ok');loadBotProfile();loadOverview()})};
+$('saveServerProfile').onclick=e=>{if(!confirm('Change this server icon/banner/name in Discord?'))return;
+ busy(e.target,async()=>{const payload={};const icon=$('serverIconFile').files[0],banner=$('serverBannerFile').files[0];
+ if(icon){payload.iconFilename=icon.name;payload.iconBase64=await fileToBase64(icon)}
+ if(banner){payload.bannerFilename=banner.name;payload.bannerBase64=await fileToBase64(banner)}
+ if($('serverNameInput').value.trim())payload.name=$('serverNameInput').value.trim();
+ await api('/guilds/'+guild.id+'/server-profile',{method:'POST',body:JSON.stringify(payload)});
+ toast('Server profile updated ✓','ok')})};
+
+// Welcome banner upload + test
+$('uploadBanner').onclick=e=>busy(e.target,async()=>{const payload=await uploadPayload($('wBannerFile'));
+ await api('/guilds/'+guild.id+'/welcome/banner',{method:'POST',body:JSON.stringify(payload)});
+ $('wBanner').value='';toast('Banner uploaded and saved ✓','ok')});
+$('testWelcome').onclick=e=>{if(!confirm('Send a clearly marked TEST welcome to the saved welcome channel?'))return;
+ busy(e.target,async()=>{await api('/guilds/'+guild.id+'/welcome/test',{method:'POST',body:'{}'});
+ toast('Test welcome sent ✓ Check the welcome channel','ok')})};
+
+// Panels list/edit/track (self-roles + tickets)
+let panelsCache=[];
+async function loadPanels(){try{const r=await api('/guilds/'+guild.id+'/panels');panelsCache=r.panels;
+ const render=kind=>{const list=r.panels.filter(p=>p.kind===kind);
+  return list.length?list.map(p=>'<div class="item"><div class="row"><b>'+esc(p.title)+'</b><span class="pill">'+esc(chanName(p.channel))+(p.singleChoice?' · single-choice':'')+'</span></div>'
+  +'<div class="muted small">'+esc((p.description||'').slice(0,160))+' · updated '+esc(fmtTime(p.updated))+'</div>'
+  +'<div class="actions"><button class="btn small" data-pedit="'+p.id+'">Edit panel</button>'
+  +'<button class="btn small danger" data-pdel="'+p.id+'">Remove tracking</button>'
+  +'<button class="btn small danger" data-pdelmsg="'+p.id+'">Delete message</button></div></div>').join('')
+  :'<p class="muted">No published panels tracked yet. Publish one above, or track an existing bot panel message below.</p>'};
+ $('srPanels').innerHTML=render('selfrole');$('ticketPanels').innerHTML=render('ticket');
+ document.querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>editPanel(b.dataset.pedit));
+ document.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+  await api('/guilds/'+guild.id+'/panels/'+b.dataset.pdel,{method:'DELETE',body:'{}'});toast('Panel tracking removed ✓','ok');loadPanels()}));
+ document.querySelectorAll('[data-pdelmsg]').forEach(b=>b.onclick=()=>{if(!confirm('Delete that panel message from Discord?'))return;
+  busy(b,async()=>{await api('/guilds/'+guild.id+'/panels/'+b.dataset.pdelmsg,{method:'DELETE',body:JSON.stringify({deleteMessage:true,confirm:true})});
+  toast('Panel message deleted ✓','ok');loadPanels()})});
+}catch(e){$('srPanels').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+let editingPanelId='';
+function editPanel(id){const p=panelsCache.find(x=>x.id===id);if(!p)return;
+ if(p.kind==='ticket'){$('tTitle').value=p.title;$('tText').value=p.description||'';
+  editingPanelId=id;$('publishTicketPanel').textContent='Save panel changes in Discord';
+  gotoTab('tickets');toast('Editing ticket panel — press Save panel changes','ok');return}
+ $('srTitle').value=p.title;$('srDesc').value=p.description||'';$('srColor').value=intToHex(p.color);
+ $('srSingle').checked=!!p.singleChoice;channelSelect($('srChannel'),p.channel);
+ $('srChoices').innerHTML='';(p.choices||[]).forEach(c=>{addChoice();const row=$('srChoices').lastChild;
+  row.querySelector('.cLabel').value=c.label;row.querySelector('.cEmoji').value=c.emoji||'';
+  row.querySelector('.cStyle').value={1:'primary',2:'secondary',3:'success',4:'danger'}[c.style]||'secondary';
+  roleSelect(row.querySelector('.cRole'),c.roleId,true)});
+ editingPanelId=id;$('publishSr').textContent='Save panel changes in Discord';updateSr();gotoTab('selfroles');
+ toast('Editing published panel — changes edit the same Discord message','ok')}
+function trackPanel(kind){const channelId=prompt('Channel ID of the existing panel message:');if(!channelId)return;
+ const messageId=prompt('Message ID of the panel (right-click message in Discord → Copy Message ID):');if(!messageId)return;
+ api('/guilds/'+guild.id+'/panels/track',{method:'POST',body:JSON.stringify({kind,channelId:channelId.trim(),messageId:messageId.trim()})})
+ .then(()=>{toast('Panel tracked ✓ You can edit it here now','ok');loadPanels()}).catch(e=>toast(e.message,'err'))}
+$('trackSrPanel').onclick=()=>trackPanel('selfrole');
+$('trackTicketPanel').onclick=()=>trackPanel('ticket');
+
+// Announcement history
+let announcementsCache=[];
+async function loadAnnouncements(){try{const r=await api('/guilds/'+guild.id+'/announcements');announcementsCache=r.announcements;
+ $('announceHistory').innerHTML=r.announcements.length?r.announcements.map(a=>'<div class="item"><div class="row"><b>'+esc(a.title)+'</b><span class="pill">'+esc(a.deleted?'deleted':fmtTime(a.created))+'</span></div>'
+ +'<div class="muted small">'+esc(chanName(a.channel))+' · ping '+esc(a.ping)+' · '+esc((a.description||'').slice(0,160))+'</div>'
+ +(a.deleted?'':'<div class="actions"><button class="btn small" data-aedit="'+a.id+'">Edit</button><button class="btn small danger" data-adel="'+a.id+'">Delete message</button></div>')
+ +'</div>').join(''):'<p class="muted">No dashboard announcements recorded yet. Send one above and it will appear here for edit/delete.</p>';
+ document.querySelectorAll('[data-aedit]').forEach(b=>b.onclick=()=>{const a=announcementsCache.find(x=>x.id===b.dataset.aedit);
+  const title=prompt('Announcement title:',a.title);if(title===null)return;
+  const description=prompt('Announcement message:',a.description||'');if(description===null)return;
+  busy(b,async()=>{await api('/guilds/'+guild.id+'/announcements/'+a.id,{method:'PUT',body:JSON.stringify({title,description,color:a.color})});
+  toast('Announcement edited in Discord ✓','ok');loadAnnouncements()})});
+ document.querySelectorAll('[data-adel]').forEach(b=>b.onclick=()=>{if(!confirm('Delete that announcement message from Discord?'))return;
+  busy(b,async()=>{await api('/guilds/'+guild.id+'/announcements/'+b.dataset.adel,{method:'DELETE',body:JSON.stringify({confirm:true})});
+  toast('Announcement deleted ✓','ok');loadAnnouncements()})});
+}catch(e){$('announceHistory').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+
+// Notice bulk upload
+let bulkPayload=null;
+async function bulkRequest(previewOnly){const payload=await uploadPayload($('bulkFile'));
+ payload.title=$('bulkTitle').value||undefined;payload.body=$('bulkBody').value||undefined;
+ payload.channelId=$('bulkChannel').value||undefined;payload.ping=$('bulkPing').value;
+ payload.reminders=$('bulkReminders').value||undefined;payload.previewOnly=previewOnly;
+ return api('/guilds/'+guild.id+'/notices/bulk',{method:'POST',body:JSON.stringify(payload)})}
+$('bulkPreviewBtn').onclick=e=>busy(e.target,async()=>{const r=await bulkRequest(true);
+ $('bulkResult').innerHTML='<b>'+r.count+' notice(s) ready.</b>'+(r.errors.length?'<br>Errors:<br>'+r.errors.map(x=>'Row '+x.row+': '+esc(x.error)).join('<br>'):'<br>No errors. Press Queue all notices to schedule them.')
+ +(r.sample.length?'<br>First: '+r.sample.map(x=>esc(x.title)+' · '+esc(fmtTime(x.start))).join('<br>'):'')});
+$('bulkQueueBtn').onclick=e=>{if(!confirm('Queue all notices from this file?'))return;
+ busy(e.target,async()=>{const r=await bulkRequest(false);
+ if(r.preview){$('bulkResult').innerHTML='<b>Nothing queued.</b> Fix these errors first:<br>'+r.errors.map(x=>'Row '+x.row+': '+esc(x.error)).join('<br>');return}
+ toast(r.queued+' notices queued ✓','ok');$('bulkResult').textContent=r.queued+' notices queued.';loadNotices();loadOverview()})};
+
+// KvK upload
+$('kvkUploadBtn').onclick=e=>busy(e.target,async()=>{const payload=await uploadPayload($('kvkFile'));
+ payload.name=$('kvkUploadName').value.trim();payload.channelId=$('kvkUploadChannel').value;
+ payload.sheet=$('kvkUploadSheet').value.trim()||undefined;
+ if(!payload.name||!payload.channelId)throw new Error('Enter the KvK name and choose the stats channel');
+ $('kvkUploadResult').textContent='Uploading and reading Excel…';
+ const r=await api('/guilds/'+guild.id+'/kvks/upload',{method:'POST',body:JSON.stringify(payload)});
+ $('kvkUploadResult').textContent='Saved '+r.name+': '+r.rows.toLocaleString('en-US')+' governors, revision '+r.revision+'.';
+ toast('KvK Excel uploaded ✓','ok');loadKvks();loadOverview()});
+
+// Moderation actions
+function fillModTarget(id,name){$('modTarget').value=id;if(name)$('modTargetName').textContent='Selected: '+name+' ('+id+')';gotoTab('moderation')}
+$('modSearchBtn').onclick=e=>busy(e.target,async()=>{const q=$('modSearch').value.trim();if(!q)throw new Error('Type a name or user ID');
+ const r=await api('/guilds/'+guild.id+'/members?q='+encodeURIComponent(q));
+ $('modSearchResult').innerHTML=r.members.length?r.members.map(m=>'<div class="item"><div class="row"><b>'+esc(m.displayName)+'</b><span class="muted small">@'+esc(m.username)+' · '+esc(m.id)+'</span><button class="btn small" data-modpick="'+m.id+'" data-name="'+esc(m.displayName)+'">Select</button></div></div>').join('')
+ :'<p class="muted">No member found.</p>';
+ document.querySelectorAll('[data-modpick]').forEach(b=>b.onclick=()=>fillModTarget(b.dataset.modpick,b.dataset.name))});
+$('modActionBtn').onclick=e=>{const action=$('modAction').value;
+ const labels={warn:'Warn',removewarn:'Remove warning',kick:'Kick',ban:'Ban',unban:'Unban',timeout:'Timeout',untimeout:'Remove timeout',clear:'Clear messages',slowmode:'Set slowmode',lock:'Lock channel',unlock:'Unlock channel'};
+ if(!confirm(labels[action]+' — are you sure? This runs in Discord immediately and is logged.'))return;
+ busy(e.target,async()=>{const payload={action,reason:$('modReason').value.trim(),
+  targetId:$('modTarget').value.trim()||undefined,channelId:$('modChannel').value||undefined,
+  minutes:Number($('modMinutes').value)||undefined,amount:Number($('modAmount').value)||undefined,
+  seconds:Number($('modSeconds').value),caseNumber:Number($('modCase').value)||undefined};
+ const r=await api('/guilds/'+guild.id+'/moderation',{method:'POST',body:JSON.stringify(payload)});
+ toast(labels[action]+' done ✓'+(r.caseNumber?' Case #'+r.caseNumber:''),'ok');loadCases()})};
+
+// Members + roles + channels
+let memberAfter='';
+const SAFE_PERMS=[['ViewChannel','View channels'],['SendMessages','Send messages'],['ReadHistory','Read message history'],['EmbedLinks','Embed links'],['AttachFiles','Attach files'],['AddReactions','Add reactions'],['Connect','Connect to voice'],['Speak','Speak in voice'],['Stream','Video/stream'],['UseApplicationCommands','Use slash commands'],['ChangeNickname','Change own nickname'],['SendMessagesInThreads','Send in threads']];
+$('rolePerms').innerHTML=SAFE_PERMS.map(([k,label])=>'<label class="check"><input type="checkbox" class="rolePerm" value="'+k+'"> '+label+'</label>').join('');
+function renderMembers(members,append){const html=members.map(m=>'<div class="item"><div class="row">'
+ +(m.avatarUrl?'<img class="avatar" src="'+esc(m.avatarUrl)+'" alt="">':'')
+ +'<div><b>'+esc(m.displayName)+'</b>'+(m.bot?' <span class="pill">bot</span>':'')+'<div class="muted small">@'+esc(m.username)+' · '+esc(m.id)+(m.joinedAt?' · joined '+esc(fmtTime(m.joinedAt)):'')+'</div>'
+ +'<div class="muted small">'+esc(m.roles.map(r=>'@'+r.name).join(' ')||'No roles')+'</div></div>'
+ +'<button class="btn small" data-mempick="'+m.id+'" data-name="'+esc(m.displayName)+'">Moderate</button></div></div>').join('');
+ $('memberList').innerHTML=append?$('memberList').innerHTML+html:(html||'<p class="muted">No members found.</p>');
+ document.querySelectorAll('[data-mempick]').forEach(b=>b.onclick=()=>fillModTarget(b.dataset.mempick,b.dataset.name));
+ if(members.length)memberAfter=members[members.length-1].id}
+async function loadMembers(q,append=false){const r=await api('/guilds/'+guild.id+'/members'+(q?'?q='+encodeURIComponent(q):append&&memberAfter?'?after='+memberAfter:''));
+ renderMembers(r.members,append);$('memberMoreBtn').classList.toggle('hidden',!r.hasMore)}
+$('memberSearchBtn').onclick=e=>busy(e.target,()=>loadMembers($('memberSearch').value.trim()));
+$('memberListBtn').onclick=e=>busy(e.target,()=>loadMembers(''));
+$('memberMoreBtn').onclick=e=>busy(e.target,()=>loadMembers('',true));
+$('createRoleBtn').onclick=e=>busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/roles',{method:'POST',body:JSON.stringify({
+ name:$('roleName').value.trim(),color:$('roleColor').value,hoist:$('roleHoist').checked,mentionable:$('roleMentionable').checked,
+ permissions:[...document.querySelectorAll('.rolePerm:checked')].map(x=>x.value)})});
+ toast('Role created: '+r.role.name+' ✓','ok');selectGuild(guild)});
+$('editRoleBtn').onclick=e=>busy(e.target,async()=>{const id=$('editRoleSelect').value;if(!id)throw new Error('Choose a role');
+ await api('/guilds/'+guild.id+'/roles/'+id,{method:'PATCH',body:JSON.stringify({
+ name:$('editRoleName').value.trim()||undefined,color:$('editRoleColor').value,
+ hoist:$('editRoleHoist').checked,mentionable:$('editRoleMentionable').checked})});
+ toast('Role updated ✓','ok');selectGuild(guild)});
+$('editRoleSelect').onchange=()=>{const r=roles.find(x=>x.id===$('editRoleSelect').value);if(!r)return;
+ $('editRoleName').value=r.name;$('editRoleColor').value=intToHex(r.color||0x99aab5)};
+$('createChannelBtn').onclick=e=>busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/channels',{method:'POST',body:JSON.stringify({
+ name:$('chanName').value.trim(),type:$('chanType').value,parentId:$('chanParent').value||undefined,topic:$('chanTopic').value.trim()||undefined})});
+ toast('Channel created: '+r.channel.name+' ✓','ok');selectGuild(guild)});
+
+// Polls
+async function loadPolls(){try{const r=await api('/guilds/'+guild.id+'/polls');
+ $('pollList').innerHTML=r.polls.length?r.polls.map(p=>'<div class="item"><div class="row"><b>'+esc(p.title)+'</b><span class="pill">'+esc(p.status)+' · ends '+esc(fmtTime(p.ends))+'</span></div>'
+ +'<div class="muted small">'+esc(p.question)+' · '+esc(chanName(p.channel))+' · '+p.total+' votes'+(p.anonymous?' · anonymous':'')+'</div>'
+ +p.options.map(o=>'<div class="muted small"><b>'+esc(o.label)+':</b> '+o.votes+(p.total?' ('+Math.round(o.votes/p.total*100)+'%)':'')+'</div>').join('')
+ +(p.status==='open'?'<div class="actions"><button class="btn small danger" data-pollclose="'+p.id+'">Close poll</button></div>':'')+'</div>').join('')
+ :'<p class="muted">No polls yet. Create one above.</p>';
+ document.querySelectorAll('[data-pollclose]').forEach(b=>b.onclick=()=>{if(!confirm('Close this poll now?'))return;
+  busy(b,async()=>{await api('/guilds/'+guild.id+'/polls/'+b.dataset.pollclose+'/close',{method:'POST',body:'{}'});
+  toast('Poll closed ✓','ok');loadPolls()})});
+}catch(e){$('pollList').innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+$('createPollBtn').onclick=e=>busy(e.target,async()=>{const options=[...document.querySelectorAll('.pollOption')].map(x=>x.value.trim()).filter(Boolean);
+ await api('/guilds/'+guild.id+'/polls',{method:'POST',body:JSON.stringify({title:$('pollTitle').value.trim(),
+ question:$('pollQuestion').value.trim(),options,channelId:$('pollChannel').value,
+ minutes:Number($('pollMinutes').value),anonymous:$('pollAnonymous').checked,requiredRole:$('pollRole').value||undefined})});
+ toast('Poll created in Discord ✓','ok');loadPolls()});
+
+// Analytics
+function barChart(title,series,note){const max=Math.max(1,...series.map(x=>x.count));
+ const total=series.reduce((n,x)=>n+x.count,0);
+ return '<h3 style="margin-top:20px">'+esc(title)+' <span class="muted small">('+total+' total)</span></h3>'
+ +(total===0?'<p class="muted small">'+esc(note||'No data in this range yet.')+'</p>':'')
+ +'<div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:8px">'
+ +series.map(x=>'<div title="'+esc(x.day)+': '+x.count+'" style="flex:1;background:linear-gradient(180deg,var(--gold),#8a6d1f);border-radius:3px 3px 0 0;min-height:2px;height:'+Math.max(2,Math.round(x.count/max*90))+'px"></div>').join('')
+ +'</div><div class="muted small">'+esc(series[0].day)+' → '+esc(series[series.length-1].day)+' (UTC days)</div>'}
+async function loadAnalytics(){const r=await api('/guilds/'+guild.id+'/analytics?days='+$('analyticsDays').value);
+ $('analyticsNote').innerHTML='Members now: <b>'+(r.memberCount??'—')+'</b>. Join/leave recording '+(r.memberRecordingSince?'started '+esc(fmtTime(r.memberRecordingSince))+' — earlier joins/leaves were not stored, so that chart only grows from then.':'starts with the updated bot; no joins/leaves recorded yet.');
+ const labels={cases:'Cases',tickets:'Tickets',kvks:'KvKs',governors:'Governors saved',selfRoles:'Self-roles',polls:'Polls'};
+ $('analyticsTotals').innerHTML=Object.entries(r.totals).map(([k,v])=>'<div class="card"><div class="stat">'+v.toLocaleString('en-US')+'</div><div class="muted">'+labels[k]+'</div></div>').join('');
+ $('analyticsCharts').innerHTML=barChart('Member joins',r.joins,'No joins recorded in this range yet.')
+ +barChart('Member leaves',r.leaves,'No leaves recorded in this range yet.')
+ +barChart('Moderation cases',r.cases)+barChart('Tickets opened',r.tickets)
+ +barChart('Notices sent',r.noticesSent)+barChart('Events',r.events)
+ +barChart('KvK uploads',r.kvkUploads)+barChart('Announcements sent',r.announcements)
+ +barChart('Dashboard actions',r.dashboardActions)}
+$('loadAnalyticsBtn').onclick=e=>busy(e.target,loadAnalytics);
+
+// Commands
+const COMMANDS=[
+ ['General',[['/help','See bot features and command examples'],['/ping','Check connection and uptime'],['/invite','Get the bot invite link'],['/settings','View this server configuration'],['/welcome preview','Preview the saved welcome privately']]],
+ ['Setup (Manage Server)',[['/setup brand','Set bot nickname + embed name'],['/setup channels','Choose log/announcement/timeline/ticket/self-role/bot-setup channels'],['/setup logs','Choose private staff log channel'],['/setup welcome','Configure greeting, banner, auto-role'],['/setup welcome-links','Welcome navigation channels'],['/setup tickets','Configure private support tickets'],['/setup alerts','Alert channel/role + @everyone setting'],['/setup automod','Anti-spam + invite-link filter'],['/setup reset','Turn off a feature']]],
+ ['Moderation',[['/warn member reason','Record a warning'],['/warnings member','Last 25 active warnings'],['/removewarn case reason','Revoke a warning'],['/cases [member]','Last 25 moderation cases'],['/kick member reason','Kick a member'],['/ban member reason','Ban a member (messages kept)'],['/unban user_id reason','Unban by ID'],['/timeout member duration reason','Timeout e.g. 10m, 2h, 1d'],['/untimeout member reason','Remove timeout'],['/clear amount','Delete up to 100 recent messages'],['/slowmode seconds','Set channel slowmode (0 = off)'],['/lock [reason]','Block @everyone sending here'],['/unlock [reason]','Restore permissions saved by /lock']]],
+ ['Community',[['/announce','Formatted announcement, optional everyone ping'],['/ticket panel','Post Open-a-ticket panel'],['/ticket close','Close current ticket'],['/ticket reopen','Staff: reopen closed ticket'],['/ticket delete confirm','Staff: delete closed ticket'],['/ticket transcript','Download up to 500 ticket messages'],['/selfrole add role label','Allow a self-role'],['/selfrole remove role','Remove allowed self-role'],['/selfrole panel','Post role buttons'],['/selfrole list','List allowed self-roles']]],
+ ['KvK',[['/kvk upload','Staff: upload Excel privately + pick stats channel'],['/kvk list','Saved KvKs'],['/kvk info','KvK channel + last update'],['/kvk history','Private upload history'],['/kvk rename','Rename a KvK'],['/kvk move','Link KvK to another channel'],['/kvk archive','Archive/unarchive a KvK'],['/kvk remove','Permanently remove KvK stats'],['/id governor_id','Look up governor stats in linked channel']]],
+ ['Notices & Events (UTC)',[['/notice schedule','Write notice, pick UTC date/time + ping'],['/notice upload','Queue up to 1000 notices from CSV/JSON/TXT'],['/notice list','Browse saved queue'],['/notice view','Preview notice + delivery history'],['/notice edit','Change a queued notice'],['/notice cancel','Cancel notice + reminders'],['/notice cancel-batch','Cancel one upload batch'],['/notice export','Download notices as JSON'],['/notice defaults','Reminder defaults + late grace'],['/notice pause / resume','Pause or resume delivery'],['/notice templates','Download example upload files'],['/event create','Schedule event message at UTC time'],['/event list','Upcoming events'],['/event cancel','Cancel event'],['/event roster','RSVP entries'],['/event status','Delivery status'],['/dkp','DKP calculator (2777 formula)']]],
+ ['Polls',[['/vote create','Create poll with 2-5 choices'],['/vote results poll_id','View poll results'],['/vote close poll_id','Close a poll early']]],
+];
+function renderCommands(){const q=$('commandSearch').value.trim().toLowerCase();
+ $('commandList').innerHTML=COMMANDS.map(([group,cmds])=>{const list=cmds.filter(([c,d])=>!q||c.toLowerCase().includes(q)||d.toLowerCase().includes(q)||group.toLowerCase().includes(q));
+ return list.length?'<h3 style="margin-top:16px">'+esc(group)+'</h3>'+list.map(([c,d])=>'<div class="item"><div class="row"><code>'+esc(c)+'</code><span class="muted small">'+esc(d)+'</span></div></div>').join(''):''}).join('')
+ ||'<p class="muted">No command matches that search.</p>'}
+$('commandSearch').addEventListener('input',renderCommands);renderCommands();
+
+// Backup + audit
+$('exportBackupBtn').onclick=e=>busy(e.target,async()=>{const r=await api('/guilds/'+guild.id+'/backup');
+ const blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='guildwarden-'+guild.id+'-backup.json';a.click();URL.revokeObjectURL(a.href);
+ toast('Backup downloaded ✓','ok')});
+$('restoreBackupBtn').onclick=e=>{if(!confirm('Restore settings from that backup file? Current settings will be overwritten.'))return;
+ busy(e.target,async()=>{const f=$('backupFile').files[0];if(!f)throw new Error('Choose a backup JSON file');
+ const backup=JSON.parse(await f.text());
+ const r=await api('/guilds/'+guild.id+'/backup/restore',{method:'POST',body:JSON.stringify({confirm:true,backup,restoreSelfRoles:$('backupSelfRoles').checked})});
+ settings=r.settings;populate();$('backupResult').textContent='Restored ✓'+(r.rolesRestored?' '+r.rolesRestored+' self-roles restored.':'');
+ toast('Backup restored ✓','ok')})};
+async function loadAudit(){const r=await api('/guilds/'+guild.id+'/audit');
+ $('auditList').innerHTML=r.entries.length?r.entries.map(x=>'<div class="item"><div class="row"><b>'+esc(x.action)+'</b><span class="pill">'+esc(fmtTime(x.created))+'</span></div>'
+ +'<div class="muted small">'+esc(x.username||x.actor||'—')+(x.detail?' · '+esc(x.detail):'')+'</div></div>').join('')
+ :'<p class="muted">No dashboard actions recorded yet.</p>'}
+$('loadAuditBtn').onclick=e=>busy(e.target,loadAudit);
+
+init();
+</script></body></html>
