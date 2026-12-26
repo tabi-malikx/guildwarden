@@ -4,7 +4,7 @@
 
 A universal Discord bot with server-specific setup, built around the Morphic features you described and an optional Rise of Kingdoms toolkit. It uses Node.js, discord.js, slash commands, buttons, and a persistent SQLite database. It can be installed in multiple servers; every server has its own configuration, cases, warnings, ticket records, self-roles, events and KvK spreadsheets.
 
-**Version 1.7.1:** `/id` posts a normal stats message in the linked KvK channel for everyone with access to see. Excel uploads and staff replies stay private. Includes the channel picker, achievement titles, separate KvKs per channel and a Yes/No everyone option on `/announce`. Read [KVK-STATS.md](KVK-STATS.md). For the bot already running on Oracle, use [UPDATE-ORACLE.md](UPDATE-ORACLE.md) to keep its live settings, scheduled messages and welcome assets.
+**Version 1.7.2:** Adds `/vote` kingdom/community polls (2–5 choices, optional required role, early close and results), single-choice self-role panels with published-panel tracking, join/leave analytics and saved presence. `/id` posts a normal stats message in the linked KvK channel for everyone with access to see. Excel uploads and staff replies stay private. Includes the channel picker, achievement titles, separate KvKs per channel and a Yes/No everyone option on `/announce`. Read [KVK-STATS.md](KVK-STATS.md). For the bot already running on Oracle, use [UPDATE-ORACLE.md](UPDATE-ORACLE.md) to keep its live settings, scheduled messages and welcome assets.
 
 This is a fresh implementation of those features. Morphic's original source was not available for an exact code migration. Morphic's token, files, settings, and running process are not part of this package.
 
@@ -21,7 +21,7 @@ This is a fresh implementation of those features. Morphic's original source was 
 | KvK stats | Staff-only XLSX uploads, channel dropdown, one KvK per linked channel, public `/id` lookup cards in that channel, all uploaded columns, pagination, KP/dead progress and fun titles, safe refresh, archive/rename/move/remove, private upload history |
 | Hosting | Separate PM2 app, restart-safe database, live database backup script, modest message cache |
 
-There are 27 top-level slash commands. AutoMod and mass mentions start disabled. New event messages are saved privately and sent to the chosen channel at their scheduled time with the selected ping. Existing events keep their previous reminder behavior. KvK stats come from staff-uploaded workbooks; no live game-account data or RoK statistics API is included.
+There are 28 top-level slash commands. AutoMod and mass mentions start disabled. New event messages are saved privately and sent to the chosen channel at their scheduled time with the selected ping. Existing events keep their previous reminder behavior. KvK stats come from staff-uploaded workbooks; no live game-account data or RoK statistics API is included.
 
 ## 1. Create a NEW Discord application
 
