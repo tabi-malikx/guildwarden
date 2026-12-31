@@ -4,6 +4,8 @@ data/
 backups/
 *.log
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
 *.xlsx
 .env.*
 !.env.example
